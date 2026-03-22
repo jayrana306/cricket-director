@@ -146,7 +146,7 @@ function genNews(ms,wid,lid){
 // Game initialization
 function initGame(name,tid){
   G.playerName=name.replace(/[<>&"']/g,'');G.teamId=tid;G.teams={};G.players={};G.standings={};G.form={};G.pstats={};G.news=[];G.playingXI={};G.captains={};
-  TEAMS.forEach(t=>{G.teams[t.id]={...t};G.players[t.id]=SQ[t.id].map((p,i)=>({id:t.id+'_'+i,name:p.n,team:t.id,role:p.r,bat:p.b,bowl:p.w,overseas:p.o}));G.standings[t.id]={p:0,w:0,l:0,pts:0,nrr:0,rf:0,bf:0,ra:0,ba:0};G.form[t.id]=[];});TEAMS.forEach(t=>{G.playingXI[t.id]=bestXI(t.id);});
+  TEAMS.forEach(t=>{G.teams[t.id]={...t};G.players[t.id]=SQ[t.id].map((p,i)=>({id:t.id+'_'+i,name:p.n,team:t.id,role:p.r,bat:p.b,bowl:p.w,overseas:p.o,bt:p.bt||'medium'}));G.standings[t.id]={p:0,w:0,l:0,pts:0,nrr:0,rf:0,bf:0,ra:0,ba:0};G.form[t.id]=[];});TEAMS.forEach(t=>{G.playingXI[t.id]=bestXI(t.id);});
   TEAMS.forEach(t=>{var cn=DEF_CAPS[t.id];var cp=G.players[t.id].find(p=>p.name===cn);G.captains[t.id]=cp?cp.id:G.playingXI[t.id][0];});
   G.schedule=genSchedule();G.matchDay=0;G.season='league';G.champion=null;G.playoffMatches=[];G.matchState=null;save();G.screen='dashboard';render();showToast('Welcome '+name+'! Season started!');
 }
@@ -443,10 +443,7 @@ else if(out.t==='wicket'&&Math.random()<0.08){
   out={t:'dot',rn:0,p:0};
   ct='<strong>BIG APPEAL!</strong> The umpire says NOT OUT. Looked very close! <strong>'+str.name+'</strong> survives!';
   ms.momentum=Math.min(100,ms.momentum+10);
-  if(ms.bowl===G.teamId&&ms.drs&&ms.drs[G.teamId]>0){
-    ms.needDRS=true;
-    ms.lastWkt={strIdx:ms.str,nsIdx:ms.ns,bscIdx:ms.str,bwId:bw.id,ho:'close call',batName:str.name,bowlName:bw.name,dismissal:'Close call — umpire gave not out'};
-  }
+  // DO NOT trigger DRS - the drsReview function is designed for batting team only
 }
 // Aggressive running: convert some dots to singles, with run-out risk
 if(ms.runningStyle==='aggressive'&&out.t==='dot'){
@@ -463,7 +460,7 @@ let leg=true,rd='';if(out.t==='wide'){leg=false;ms.rn++;sc.r++;bwsc.r++;rd='WD';
       if(userBatting&&ms.drs&&ms.drs[G.teamId]>0){ms.needDRS=true;}
       else if(userBatting){ms.needBatPick=true;}
       else{var nxt=-1;for(var _ni=0;_ni<sc.bm.length;_ni++){if(!sc.bm[_ni].out&&_ni!==ms.ns&&sc.bm[_ni].b===0){nxt=_ni;break;}}if(nxt>=0)ms.str=nxt;}
-    }}else{const rns=out.rn;ms.rn+=rns;sc.r+=rns;bsc.r+=rns;bsc.b++;bwsc.r+=rns;if(rns===4)bsc.f++;if(rns===6)bsc.s++;rd=rns===0?'0':String(rns);if(ms.pship)ms.pship.r+=rns;if(rns%2===1){const tmp=ms.str;ms.str=ms.ns;ms.ns=tmp;}}if(leg){ms.obl++;bwsc.b++;sc.b++;if(ms.obl>=6){ms.ov++;ms.obl=0;bwsc.o++;bwsc.e=bwsc.o>0?+(bwsc.r/bwsc.o).toFixed(1):0;const tmp2=ms.str;ms.str=ms.ns;ms.ns=tmp2;ms.lastBwi=ms.bwi;ms.bwi=null;if(ms.bowl!==G.teamId)ms.field=aiSetField(ms);
+    }}else{const rns=out.rn;ms.rn+=rns;sc.r+=rns;bsc.r+=rns;bsc.b++;bwsc.r+=rns;if(rns===4)bsc.f++;if(rns===6)bsc.s++;rd=rns===0?'0':String(rns);if(ms.pship)ms.pship.r+=rns;if(rns%2===1){const tmp=ms.str;ms.str=ms.ns;ms.ns=tmp;}}if(leg){ms.obl++;bwsc.b++;sc.b++;if(ms.pship)ms.pship.b++;if(ms.obl>=6){ms.ov++;ms.obl=0;bwsc.o++;bwsc.e=bwsc.o>0?+(bwsc.r/bwsc.o).toFixed(1):0;const tmp2=ms.str;ms.str=ms.ns;ms.ns=tmp2;ms.lastBwi=ms.bwi;ms.bwi=null;if(ms.bowl!==G.teamId)ms.field=aiSetField(ms);
       // Rain check at end of each over in 2nd innings
       if(ms.inn===2&&!ms.rain)triggerRain(ms);
       if(ms.worm&&ms.worm[ms.bat])ms.worm[ms.bat].push(ms.rn);
@@ -698,8 +695,8 @@ function finM(ms,wid,lid){const mi=G.schedule.findIndex(m=>m.id===ms.mid);if(mi>
 
 // Simulation, standings, save/load
 function aiAgg(ms){var ov=ms.ov,rr=ov>0?ms.rn/(ov+ms.obl/6):0,wk=ms.wk;if(ms.inn===2&&ms.tgt){var need=ms.tgt-ms.rn;var ballsLeft=Math.max(1,(20-ov)*6-ms.obl);var reqRR=need/(ballsLeft/6);if(reqRR>12)return 85+Math.floor(Math.random()*15);if(reqRR>10)return 70+Math.floor(Math.random()*15);if(reqRR<6)return 30+Math.floor(Math.random()*20);return 45+Math.floor(Math.random()*25);}if(ov<6)return 55+Math.floor(Math.random()*20);if(ov>=16)return 65+Math.floor(Math.random()*25);if(wk>=5)return 30+Math.floor(Math.random()*20);return 40+Math.floor(Math.random()*30);}
-function simFullMatch(hid,aid){G.playingXI[hid]=bestXI(hid);G.playingXI[aid]=bestXI(aid);var origH=G.playingXI[hid].slice();var origA=G.playingXI[aid].slice();var tw=Math.random()<0.5?hid:aid;var tc=Math.random()<0.5?'bat':'bowl';const ms=createMS(hid,aid,tw,tc);ms.agg=50;ms.subPool[hid]=autoSubPool(hid);ms.subPool[aid]=autoSubPool(aid);initSC(ms,ms.bf);aiImpSub(ms,hid);aiImpSub(ms,aid);while(!ms.done&&!ms.ibrk){ms.agg=aiAgg(ms);if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.needBatPick){ms.str=ms.nbi;ms.needBatPick=false;}if(ms.needDRS){ms.needDRS=false;ms.lastWkt=null;}if(ms.tacticalPause){ms.tacticalPause=null;}playB(ms);}if(ms.ibrk&&!ms.superOver){startInn2(ms);while(!ms.done&&!ms.ibrk){ms.agg=aiAgg(ms);if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.needBatPick){ms.str=ms.nbi;ms.needBatPick=false;}if(ms.needDRS){ms.needDRS=false;ms.lastWkt=null;}if(ms.tacticalPause){ms.tacticalPause=null;}playB(ms);}}if(ms.ibrk&&ms.superOver){G.matchState=ms;startSuperOver(ms);while(!ms.done&&!ms.soBreak){if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.needBatPick){if(ms.nbi<ms.sc[ms.bat].bm.length)ms.str=ms.nbi;ms.needBatPick=false;}playSO(ms);}if(ms.soBreak&&!ms.done){startSOInn2();ms=G.matchState;while(!ms.done){if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.needBatPick){if(ms.nbi<ms.sc[ms.bat].bm.length)ms.str=ms.nbi;ms.needBatPick=false;}playSO(ms);}}}G.playingXI[hid]=origH;G.playingXI[aid]=origA;return ms;}
-function advToUser(){while(G.matchDay<G.schedule.length){const m=G.schedule[G.matchDay];if(m.done){G.matchDay++;continue;}if(m.h===G.teamId||m.a===G.teamId)return m;const ms=simFullMatch(m.h,m.a);ms.mid=m.id;G.matchDay++;}return null;}
+function simFullMatch(hid,aid){G.playingXI[hid]=bestXI(hid);G.playingXI[aid]=bestXI(aid);var origH=G.playingXI[hid].slice();var origA=G.playingXI[aid].slice();var tw=Math.random()<0.5?hid:aid;var tc=Math.random()<0.5?'bat':'bowl';var ms=createMS(hid,aid,tw,tc);ms.agg=50;ms.subPool[hid]=autoSubPool(hid);ms.subPool[aid]=autoSubPool(aid);initSC(ms,ms.bf);aiImpSub(ms,hid);aiImpSub(ms,aid);while(!ms.done&&!ms.ibrk){ms.agg=aiAgg(ms);if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.needBatPick){ms.str=ms.nbi;ms.needBatPick=false;}if(ms.needDRS){ms.needDRS=false;ms.lastWkt=null;}if(ms.tacticalPause){ms.tacticalPause=null;}playB(ms);}if(ms.ibrk&&!ms.superOver){startInn2(ms);while(!ms.done&&!ms.ibrk){ms.agg=aiAgg(ms);if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.needBatPick){ms.str=ms.nbi;ms.needBatPick=false;}if(ms.needDRS){ms.needDRS=false;ms.lastWkt=null;}if(ms.tacticalPause){ms.tacticalPause=null;}playB(ms);}}if(ms.ibrk&&ms.superOver){G.matchState=ms;startSuperOver(ms);while(!ms.done&&!ms.soBreak){if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.needBatPick){if(ms.nbi<ms.sc[ms.bat].bm.length)ms.str=ms.nbi;ms.needBatPick=false;}playSO(ms);}if(ms.soBreak&&!ms.done){startSOInn2();ms=G.matchState;while(!ms.done){if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.needBatPick){if(ms.nbi<ms.sc[ms.bat].bm.length)ms.str=ms.nbi;ms.needBatPick=false;}playSO(ms);}}}G.playingXI[hid]=origH;G.playingXI[aid]=origA;return ms;}
+function advToUser(){while(G.matchDay<G.schedule.length){const m=G.schedule[G.matchDay];if(m.done){G.matchDay++;continue;}if(m.h===G.teamId||m.a===G.teamId)return m;const ms=simFullMatch(m.h,m.a);m.done=true;m.res=ms.res;G.matchDay++;}return null;}
 
 // ===== RAIN / DLS =====
 function dlsTarget(score1, ov1, oversLeft) {
