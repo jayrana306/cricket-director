@@ -218,7 +218,7 @@ function rImpSubPick(ms){
 }
 function moveP(idx,dir){var xi=G.playingXI[G.teamId];var ni=idx+dir;if(ni<0||ni>=xi.length)return;var tmp=xi[idx];xi[idx]=xi[ni];xi[ni]=tmp;save();render();}
 function pickBowler(pid){var ms=G.matchState;if(!ms)return;ms.bwi=pid;ms.needBowlPick=false;save();render();}
-function pickBatsman(idx){var ms=G.matchState;if(!ms)return;ms.str=idx;ms.needBatPick=false;if(idx>=ms.nbi)ms.nbi=idx+1;var bo=gbo(ms.bat);if(bo[idx]&&!ms.batAgg[bo[idx].id])ms.batAgg[bo[idx].id]=50;save();render();}
+function pickBatsman(idx){var ms=G.matchState;if(!ms)return;ms.str=idx;ms.needBatPick=false;var sc=ms.sc[ms.bat];var p=sc.bm[idx]?gp(sc.bm[idx].id):null;if(p&&!ms.batAgg[p.id])ms.batAgg[p.id]=50;save();render();}
 function aggLabel(v){return v<=20?'🛡️ Defensive':v<=40?'🔒 Cautious':v<=60?'⚖️ Balanced':v<=80?'⚔️ Aggressive':'🔥 All-Out';}
 function aggColor(v){return v<=20?'var(--b)':v<=40?'var(--t2)':v<=60?'var(--o)':v<=80?'var(--r)':'#ff2060';}
 function getBatAgg(ms,pid){if(!ms.batAgg)ms.batAgg={};return ms.batAgg[pid]||50;}
@@ -318,8 +318,8 @@ function endMatch(){
   G.matchState=null;G.matchDay++;save();G.screen='dashboard';render();
 }
 function pob(){if(!G.matchState)return;var ms=G.matchState;if(ms.superOver&&ms.soScores!==null){if(ms.soBreak||ms.needBowlPick||ms.needBatPick){save();render();return;}playSO(ms);save();render();return;}playB(ms);if(ms.done)fpod(ms);save();render();}
-function poo(){if(!G.matchState)return;var ms=G.matchState;if(ms.superOver&&ms.soScores!==null){while(!ms.done&&!ms.soBreak&&!ms.needBowlPick&&!ms.needBatPick&&ms.ov<1&&ms.wk<2)playSO(ms);if(ms.done)fpod(ms);save();render();return;}var so=ms.ov;while(!ms.done&&!ms.ibrk&&!ms.needBowlPick&&!ms.needBatPick&&!ms.needDRS&&ms.ov===so)playB(ms);if(ms.done)fpod(ms);save();render();}
-function sri(){if(!G.matchState)return;var ms=G.matchState;while(!ms.done&&!ms.ibrk&&!ms.needBatPick&&!ms.needDRS){if(ms.bat!==G.teamId)ms.agg=aiAgg(ms);if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}playB(ms);}if(ms.done)fpod(ms);save();render();}
+function poo(){if(!G.matchState)return;var ms=G.matchState;if(ms.superOver&&ms.soScores!==null){while(!ms.done&&!ms.soBreak&&!ms.needBowlPick&&!ms.needBatPick&&ms.ov<1&&ms.wk<2)playSO(ms);if(ms.done)fpod(ms);save();render();return;}var so=ms.ov;while(!ms.done&&!ms.ibrk&&!ms.needBowlPick&&!ms.needBatPick&&!ms.needDRS&&!ms.tacticalPause&&ms.ov===so)playB(ms);if(ms.done)fpod(ms);save();render();}
+function sri(){if(!G.matchState)return;var ms=G.matchState;while(!ms.done&&!ms.ibrk&&!ms.needBatPick&&!ms.needDRS&&!ms.tacticalPause){if(ms.bat!==G.teamId)ms.agg=aiAgg(ms);if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}playB(ms);}if(ms.done)fpod(ms);save();render();}
 
 // ===== ACHIEVEMENTS SCREEN =====
 function rAchievements() {
