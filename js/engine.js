@@ -211,6 +211,24 @@ function simBall(bat,bowl,agg=50,phase='mid'){
     // Dew in 2nd innings helps batting
     if(ms.pitch.dew&&ms.inn===2){fourMod*=1.15;sixMod*=1.1;wkMod*=0.85;}
   }
+  // Bowling plan modifiers
+  if(ms&&ms.bowlPlan&&ms.bowlPlan!=='stump'){
+    var bwSkill=bowl.bowl/100;var planScale=0.5+bwSkill/2;var riskScale=1.5-bwSkill/2;
+    var bowlBt=bowl.bt||'medium';
+    if(ms.bowlPlan==='full'){wkMod*=1+(0.15*planScale);dotMod*=1+(0.10*planScale);fourMod*=1+(0.15*riskScale);}
+    else if(ms.bowlPlan==='short'&&(bowlBt==='pace'||bowlBt==='medium')){dotMod*=1+(0.20*planScale);wkMod*=1+(0.10*planScale);sixMod*=1+(0.20*riskScale);}
+    else if(ms.bowlPlan==='outside'){dotMod*=1+(0.15*planScale);wkMod*=1+(0.10*planScale);}
+    else if(ms.bowlPlan==='yorker'){var ykBoost=phase==='death'?2:1;dotMod*=1+(0.20*planScale*ykBoost);wkMod*=1+(0.10*planScale);fourMod*=1+(0.25*riskScale);}
+    else if(ms.bowlPlan==='flight'&&bowlBt==='spin'){wkMod*=1+(0.15*planScale);sixMod*=1+(0.20*riskScale);}
+    // Field-plan combos
+    if(ms.field==='slip_cordon'&&ms.bowlPlan==='outside')wkMod*=1.15;
+    if(ms.field==='attacking'&&ms.bowlPlan==='short')wkMod*=1.10;
+    if(ms.field==='spread'&&ms.bowlPlan==='yorker')fourMod*=0.85;
+    if(ms.field==='defensive'&&ms.bowlPlan==='full')dotMod*=1.10;
+    if(ms.field==='attacking'&&ms.bowlPlan==='flight')wkMod*=1.12;
+  }
+  // Aerial intent against defensive fields
+  if(ms&&ms.aerialIntent&&(ms.field==='spread'||ms.field==='defensive')){sixMod*=1.15;wkMod*=1.10;}
   let pd=(0.38+ws*0.12-bs*0.08)*dotMod,p1=0.26,p2=0.07+bs*0.03,p3=0.01,p4=(0.08+bs*0.05*am)*fourMod,p6=(0.03+bs*0.04*am)*sixMod,pw=(0.05+ws*0.07-bs*0.03+(am>1.2?0.02:0))*wkMod,pW=0.03,pN=0.01;
   const tt=pd+p1+p2+p3+p4+p6+pw+pW+pN;pd/=tt;p1/=tt;p2/=tt;p3/=tt;p4/=tt;p6/=tt;pw/=tt;pW/=tt;pN/=tt;
   const outs=[{t:'dot',rn:0,p:pd},{t:'single',rn:1,p:p1},{t:'double',rn:2,p:p2},{t:'triple',rn:3,p:p3},{t:'four',rn:4,p:p4},{t:'six',rn:6,p:p6},{t:'wicket',rn:0,p:pw},{t:'wide',rn:1,p:pW},{t:'noball',rn:1,p:pN}];
@@ -372,6 +390,18 @@ function createMS(hid,aid,tossWin,tossChoice){
 }
 function initSC(ms,tid){const bats=gbo(tid);const bt=tid===ms.hid?ms.aid:ms.hid;const bowls=gbw(bt);ms.sc[tid].bm=bats.map(p=>({id:p.id,n:p.name,r:0,b:0,f:0,s:0,out:false,ho:'',sr:0}));ms.sc[tid].bw=bowls.map(p=>({id:p.id,n:p.name,o:0,b:0,r:0,w:0,e:0}));ms.isUserBowling=(ms.bowl===G.teamId);ms.isUserBatting=(ms.bat===G.teamId);if(ms.bowl!==G.teamId)ms.field=aiSetField(ms);}
 function getPhase(ov){return ov<6?'pp':ov<15?'mid':'death';}
+function getMatchupHint(ms,bowlerId){
+  if(!ms||!ms.sc||!ms.sc[ms.bat])return'';
+  var strBm=ms.sc[ms.bat].bm[ms.str];if(!strBm)return'';
+  var bw=gp(bowlerId);if(!bw)return'';
+  var bt=bw.bt||'medium';var isSpin=bt==='spin';
+  var key=isSpin?'batVsSpin':'batVsPace';
+  var vs=ms[key]&&ms[key][strBm.id];
+  if(vs&&vs.balls>=3){var sr=Math.round(vs.runs/vs.balls*100);return strBm.n+': '+vs.runs+'('+vs.balls+') vs '+(isSpin?'spin':'pace')+' SR:'+sr;}
+  if(strBm.b<5)return'New batsman, only '+strBm.b+' balls faced. Attack early?';
+  if(strBm.r>30)return strBm.n+' on '+strBm.r+'('+strBm.b+'), well set.';
+  return'';
+}
 
 // Match play engine
 function playB(ms){if(ms.done||ms.ibrk||ms.needBowlPick||ms.needBatPick||ms.needDRS||ms.tacticalPause)return null;const bt=ms.bat,blt=ms.bowl;if(!ms.sc[bt].bm.length)initSC(ms,bt);const sc=ms.sc[bt];
@@ -392,6 +422,14 @@ function playB(ms){if(ms.done||ms.ibrk||ms.needBowlPick||ms.needBatPick||ms.need
       // Rain check at end of each over in 2nd innings
       if(ms.inn===2&&!ms.rain)triggerRain(ms);
       if(ms.worm&&ms.worm[ms.bat])ms.worm[ms.bat].push(ms.rn);
+      // Generate over summary BEFORE clearing currentOverBalls
+      var prevOverBalls=ms.currentOverBalls.slice();
+      if(prevOverBalls.length){var ovRuns=0,ovWkts=0;prevOverBalls.forEach(function(b){ovRuns+=b.rn;if(b.tp==='wicket')ovWkts++;});
+      var bowlName=bw?bw.name:'Bowler';var planLabel={stump:'Stump to Stump',full:'Full & Straight',short:'Short & Hostile',outside:'Wide Outside Off',yorker:'Yorker Length',flight:'Flight & Spin'}[ms.bowlPlan]||'';
+      var assess=ovWkts>0&&ovRuns<8?'Plan worked.':ovWkts===0&&ovRuns>12?'Expensive over.':ovWkts>0&&ovRuns>=10?'Mixed bag.':ovRuns<6?'Disciplined.':'Decent over.';
+      ms.overSummary={runs:ovRuns,wkts:ovWkts};
+      ms.comm.unshift({o:'Over '+(ms.ov),r:'📊',t:'<strong>Over '+(ms.ov)+' | '+bowlName+' | '+planLabel+' | '+ovWkts+'-'+ovRuns+'</strong> '+assess,tp:'oversummary'});}
+      // NOW clear
       ms.boundaryCount=0;ms.currentOverBalls=[];
       var prevPhase=getPhase(ms.ov-1);ms.phaseStats[prevPhase==='pp'?'pp':prevPhase==='mid'?'mid':'death'].o++;}}sc.o=ms.ov;sc.b=ms.obl;bsc.sr=bsc.b>0?+((bsc.r/bsc.b)*100).toFixed(1):0;// Track streaks and per-ball state
 ms.totalBalls++;if(ms.collapseTimer>0)ms.collapseTimer--;
