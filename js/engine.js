@@ -247,7 +247,85 @@ function generateCommentary(ms,out,bat,bowl){
   var result=pickTemplate(category,bt,phase,agg,ms.lastComms[category]);
   ms.lastComms[category].push(result.idx);
   if(ms.lastComms[category].length>15)ms.lastComms[category].shift();
-  return'<strong>'+bowl.name+'</strong> to <strong>'+bat.name+'</strong>, '+result.text;
+  // === LAYER 2: Situation Reactions ===
+  var layer2='';
+  var strIdx=ms._commStrIdx!==undefined?ms._commStrIdx:ms.str;
+  var bsc=ms.sc[ms.bat].bm[strIdx];
+
+  // Batting milestones
+  if(bsc&&out.t!=='wicket'&&out.rn>0){
+    var prevR=bsc.r-(out.rn||0);
+    if(prevR<25&&bsc.r>=25)layer2+=' Brings up a handy 25 off '+bsc.b+' balls.';
+    if(prevR<50&&bsc.r>=50)layer2+=' <strong>FIFTY!</strong> '+bat.name+' raises the bat! '+bsc.r+' off '+bsc.b+' balls.';
+    if(prevR<75&&bsc.r>=75)layer2+=' 75 up! Magnificent innings from '+bat.name+'!';
+    if(prevR<100&&bsc.r>=100)layer2+=' <strong>CENTURY!</strong> What an innings from '+bat.name+'! The dressing room is on its feet!';
+  }
+  // Dot pressure
+  if(ms.dotStreak===3)layer2+=' Building pressure, 3 dots in a row.';
+  else if(ms.dotStreak===5)layer2+=' Scoring completely dried up. Excellent discipline.';
+  else if(ms.dotStreak===-1)layer2+=' Pressure released! That boundary was badly needed.';
+  // Boundary streaks
+  if(ms.boundaryCount===3)layer2+=' Three boundaries already this over! Taking '+bowl.name+' apart!';
+  if(ms.sixStreak===2)layer2+=' Back-to-back sixes! In the zone!';
+  if(ms.sixStreak===3)layer2+=' THREE SIXES IN A ROW! Unbelievable hitting!';
+  // Partnership milestones (threshold crossing)
+  if(ms.pship&&out.t!=='wicket'&&out.rn>0){var prevPship=ms.pship.r-(out.rn||0);if((prevPship<25&&ms.pship.r>=25)||(prevPship<50&&ms.pship.r>=50)||(prevPship<75&&ms.pship.r>=75)||(prevPship<100&&ms.pship.r>=100))layer2+=' Partnership worth '+ms.pship.r+' now. These two are well set.';}
+  // Partnership broken
+  if(out.t==='wicket'&&ms.lastPship&&ms.lastPship.r>=20)layer2+=' Huge breakthrough! That stand was worth '+ms.lastPship.r+'.';
+  // New batsman narrative (when previous ball was a wicket — check if bsc.b<=1 and wk>0)
+  if(bsc&&bsc.b===1&&ms.wk>0&&out.t!=='wicket')layer2+=' Fresh legs at the crease.';
+  // Chase tracking (2nd innings)
+  if(ms.inn===2&&ms.tgt){
+    var need=ms.tgt-ms.rn;var maxOv=ms.rain&&ms.rain.revisedOvers?ms.rain.revisedOvers:20;
+    var ballsLeft=Math.max(1,(maxOv-ms.ov)*6-ms.obl);
+    if(ballsLeft<=6&&need>0)layer2+=' '+need+' off the final over. Everything on the line.';
+    else if(ballsLeft<=12&&need>0)layer2+=' This is it. '+need+' from '+ballsLeft+' balls.';
+    else if(ballsLeft<=30&&need>0)layer2+=' Need '+need+' from '+ballsLeft+' balls. Game on.';
+    else if(need>0){var reqRR=need/(ballsLeft/6);
+      if(reqRR<6)layer2+=' Cruising. Well under control.';
+      else if(reqRR>14)layer2+=' Almost impossible from here.';
+      else if(reqRR>12)layer2+=' Slipping away. Required rate climbing fast.';
+      else if(reqRR>10)layer2+=' Under serious pressure now.';
+    }
+  }
+  // Bowling milestones
+  var bwsc2=ms.sc[ms.bat].bw.find(function(b){return b.id===ms.bwi;});
+  if(bwsc2&&out.t==='wicket'){
+    if(bwsc2.w===3)layer2+=' Three wickets for '+bowl.name+' now!';
+    if(bwsc2.w===5)layer2+=' <strong>FIVE-FOR!</strong> Extraordinary bowling from '+bowl.name+'!';
+  }
+  // Collapse commentary
+  if(out.t==='wicket'){
+    var inWindow=ms.recentWicketBalls.filter(function(b){return ms.totalBalls-b<=12;}).length;
+    if(inWindow>=3)layer2+=' Three wickets in quick succession! The dressing room is tense.';
+  }
+  // Form-based commentary
+  var batForm=getForm(bat.id);
+  if(bsc&&bsc.r>=50&&batForm>=7)layer2=layer2.replace('raises the bat','raises the bat — in the form of his life');
+  if(out.t==='wicket'&&bsc&&bsc.r<10&&batForm<=-3)layer2+=' Struggling for runs lately. Under real pressure.';
+  // Dropped catch narrative callback
+  if(ms.droppedCatches&&ms.droppedCatches.length&&bsc){
+    var drop=ms.droppedCatches.find(function(d){return d.batId===bat.id;});
+    if(drop&&bsc.r>=50&&bsc.r-(out.rn||0)<50)layer2+=' He was dropped on '+drop.runs+', and he\'s made them pay!';
+  }
+
+  // === LAYER 3: Momentum Narrative ===
+  var layer3='';
+  if(ms.momentum>50&&ms.momentum-((out.t==='six')?15:(out.t==='four')?8:0)<=50)
+    layer3+=' Complete domination from '+gt(ms.bat).short+' in this phase!';
+  if(ms.momentum<-50&&ms.momentum+(out.t==='wicket'?25:0)>=-50)
+    layer3+=' '+gt(ms.bowl).short+' have wrestled back control!';
+  // Phase summaries (check last ball of key overs: obl===5 means 6th ball about to trigger over-end)
+  if(ms.obl===5){
+    if(ms.ov===5){var ppS=ms.phaseStats.pp;layer3+=' Powerplay done: '+gt(ms.bat).short+' '+(ppS.r+(out.rn||0))+'/'+ppS.w+'.';}
+    if(ms.ov===9){layer3+=' Halfway: '+gt(ms.bat).short+' '+ms.rn+'/'+ms.wk+'.';}
+    if(ms.ov===14){layer3+=' Death overs approaching. '+ms.rn+'/'+ms.wk+'.';}
+  }
+  // Big over alert (first ball of new over, check previous over)
+  if(ms.obl===0&&ms.overSummary&&ms.overSummary.runs>=20)
+    layer3+=' Last over went for '+ms.overSummary.runs+'! Carnage!';
+
+  return'<strong>'+bowl.name+'</strong> to <strong>'+bat.name+'</strong>, '+result.text+layer2+layer3;
 }
 
 // Commentary (fast path for AI vs AI matches)
