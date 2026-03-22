@@ -3,7 +3,7 @@
 let G={screen:'home',playerName:'',teamId:'',teams:{},players:{},schedule:[],matchDay:0,standings:{},pstats:{},news:[],form:{},matchState:null,playingXI:{},captains:{},season:'league',playoffMatches:[],champion:null,achievements:{},_ss:1,_sn:'',_st:'',sqFilter:'ALL',sqView:'lineup',sqSwap:null,subPool:[],sqSort:'runs',sqSortDir:-1,statTab:'batsmen',statSort:'runs',statSortDir:-1};
 
 // Stat helpers
-function defPS(){return{inn:0,no:0,runs:0,balls:0,fours:0,sixes:0,hs:0,fifties:0,hundreds:0,binn:0,overs:0,bowlBalls:0,runsCon:0,wkts:0,bestW:0,bestR:999,fourWH:0,threeWH:0,recent:[],recentWkts:[]};}
+function defPS(){return{inn:0,no:0,runs:0,balls:0,fours:0,sixes:0,hs:0,fifties:0,hundreds:0,binn:0,overs:0,bowlBalls:0,runsCon:0,wkts:0,bestW:0,bestR:999,fourWH:0,threeWH:0,recent:[],recentWkts:[],form:0,personality:null,feedbackShield:false};}
 function getPS(pid){if(!G.pstats)G.pstats={};if(!G.pstats[pid])G.pstats[pid]=defPS();return G.pstats[pid];}
 function batAvg(s){const d=s.inn-s.no;return d>0?+(s.runs/d).toFixed(1):s.runs>0?999:0;}
 function batSR(s){return s.balls>0?+((s.runs/s.balls)*100).toFixed(1):0;}
@@ -31,6 +31,8 @@ function collectMatchStats(ms){
       if(!s.recentWkts)s.recentWkts=[];s.recentWkts.push(bw.w);if(s.recentWkts.length>5)s.recentWkts.shift();
     });
   });
+  [ms.hid,ms.aid].forEach(function(tid){var sc=ms.sc[tid];if(!sc)return;sc.bm.forEach(function(bm){updateForm(bm.id,ms,tid);});sc.bw.forEach(function(bw){if(bw.o>0||bw.b>0)updateForm(bw.id,ms,tid);});});
+  [ms.hid,ms.aid].forEach(function(tid){var xi=G.playingXI[tid]||[];G.players[tid].forEach(function(p){if(!xi.includes(p.id)){var s=getPS(p.id);if(s.form>0)s.form--;else if(s.form<0)s.form++;}});});
 }
 
 // News generation
@@ -152,16 +154,33 @@ function genSchedule(){const tids=TEAMS.map(t=>t.id);const all=[];for(let i=0;i<
 // Form system: returns -10 to +10 bonus based on recent performances
 
 // Form & Captain
-function getForm(pid){
-  var s=getPS(pid);if(s.inn<2)return 0;
-  var bonus=0;
-  var rec=s.recent||[];
-  if(rec.length>=2){var avg=rec.reduce(function(a,b){return a+b;},0)/rec.length;if(avg>=40)bonus+=4;else if(avg>=25)bonus+=2;else if(avg<10)bonus-=4;else if(avg<18)bonus-=2;}
-  if(s.balls>0&&s.inn>=2){var sr=(s.runs/s.balls)*100;if(sr>160)bonus+=2;else if(sr<90)bonus-=1;}
-  var rw=s.recentWkts||[];
-  if(rw.length>=2){var avgW=rw.reduce(function(a,b){return a+b;},0)/rw.length;if(avgW>=2)bonus+=3;else if(avgW>=1)bonus+=1;}
-  var p=gp(pid);if(p&&G.captains[p.team]===pid)bonus+=2;
-  return Math.max(-10,Math.min(10,bonus));
+function getForm(pid){var s=getPS(pid);return s.form||0;}
+function updateForm(pid,ms,tid){
+  var s=getPS(pid);var delta=0;
+  var sc=ms.sc[tid];if(sc&&sc.bm){
+    var bm=sc.bm.find(function(b){return b.id===pid;});
+    if(bm&&(bm.b>0||bm.out)){
+      if(bm.r>=50)delta+=3;
+      else if(bm.r>=30)delta+=1;
+      else if(bm.r<15&&bm.b>=10)delta-=1;
+      if(bm.r===0&&bm.out)delta-=2;
+      var rec=s.recent||[];if(rec.length>=3&&rec.slice(-3).every(function(r){return r<15;}))delta-=2;
+    }
+  }
+  if(sc&&sc.bw){
+    var bw=sc.bw.find(function(b){return b.id===pid;});
+    if(bw&&(bw.o>0||bw.b>0)){
+      if(bw.w>=5)delta+=4;
+      else if(bw.w>=3)delta+=3;
+      else if(bw.w>=2)delta+=1;
+      else if(bw.w===0&&bw.o>0){var eco=bw.r/bw.o;if(eco<7)delta+=1;else if(eco>10)delta-=2;}
+    }
+  }
+  // Match-winning knock: top scorer in winning chase gets +3
+  if(ms.inn===2&&ms.done&&ms.bat===tid){var winner=ms.res.includes(gt(tid).name);if(winner&&sc&&sc.bm){var bm2=sc.bm.find(function(b){return b.id===pid;});if(bm2&&bm2.r>0){var topR=0;sc.bm.forEach(function(b2){if(b2.r>topR)topR=b2.r;});if(bm2.r===topR)delta+=3;}}}
+  // Feedback shield
+  if(delta<0&&s.feedbackShield){delta=Math.ceil(delta/2);s.feedbackShield=false;}
+  s.form=Math.max(-10,Math.min(10,s.form+delta));
 }
 function isCaptain(pid){for(var tid in G.captains){if(G.captains[tid]===pid)return true;}return false;}
 function capTag(pid){return isCaptain(pid)?'<span style="font-size:0.5rem;font-weight:800;color:var(--o);background:rgba(255,176,32,0.12);padding:0.05rem 0.25rem;border-radius:3px;margin-left:0.25rem;vertical-align:middle">C</span>':'';}
@@ -252,12 +271,12 @@ function playB(ms){if(ms.done||ms.ibrk||ms.needBowlPick||ms.needBatPick||ms.need
   if(ms.obl===0&&!ms.bwi){if(ms.isUserBowling&&blt===G.teamId){ms.needBowlPick=true;return null;}else{ms.bwi=autoPickBowler(ms);}}const bw=gp(ms.bwi);const phase=getPhase(ms.ov);const strAgg=(ms.isUserBatting&&ms.batAgg&&ms.batAgg[str.id])?ms.batAgg[str.id]:ms.agg;const out=simBall(str,bw,strAgg,phase);const ovStr=ms.ov+'.'+ms.obl;const bsc=sc.bm[ms.str];let bwsc=sc.bw.find(b=>b.id===bw.id);if(!bwsc){sc.bw.push({id:bw.id,n:bw.name,o:0,b:0,r:0,w:0,e:0});bwsc=sc.bw.find(b=>b.id===bw.id);}let leg=true,rd='',ct=getCom(out.t,str,bw);if(out.t==='wide'){leg=false;ms.rn++;sc.r++;bwsc.r++;rd='WD';}else if(out.t==='noball'){leg=false;ms.rn++;sc.r++;bwsc.r++;bsc.b++;rd='NB';}else if(out.t==='wicket'){bsc.b++;bsc.out=true;var dTypes=['Caught at mid-off','Bowled','Caught behind','LBW','Caught at deep mid-wicket','Caught at slip','Run out','Stumped','Caught at long-on','Caught & Bowled'];var dt=dTypes[Math.floor(Math.random()*dTypes.length)];var bowlBO=gbo(blt);var keeper=bowlBO.find(function(p){return p.role==='WK';});var keeperName=keeper?keeper.name:'keeper';bsc.ho=dt.includes('Bowled')?'b '+bw.name:dt.includes('LBW')?'lbw '+bw.name:dt.includes('Run out')?'run out':dt.includes('Stumped')?'st \u2020'+keeperName+' b '+bw.name:dt.includes('Caught & Bowled')?'c & b '+bw.name:dt.includes('Caught behind')?'c \u2020'+keeperName+' b '+bw.name:'c sub b '+bw.name;ms.wk++;sc.w++;bwsc.w++;sc.fow.push({r:ms.rn,w:ms.wk,bn:str.name});rd='W';ms.lastPship=ms.pship?{r:ms.pship.r,b:ms.pship.b,p1:ms.pship.p1,p2:ms.pship.p2}:null;if(ms.pship)ms.pship={r:0,b:0,p1:ms.str,p2:ms.ns};
     // Save wicket info for potential DRS reversal
     ms.lastWkt={strIdx:ms.str,nsIdx:ms.ns,bscIdx:ms.str,bwId:bw.id,ho:bsc.ho,batName:str.name,bowlName:bw.name,dismissal:dt};
-    ms.nbi++;if(ms.nbi<sc.bm.length&&ms.wk<10){
+    ms.nbi++;var hasNext=ms.wk<10&&sc.bm.some(function(b,i){return!b.out&&i!==ms.ns&&b.b===0;});if(hasNext){
       // Check if user can review (user batting and has reviews left)
       var userBatting=ms.bat===G.teamId;
       if(userBatting&&ms.drs&&ms.drs[G.teamId]>0){ms.needDRS=true;}
       else if(userBatting){ms.needBatPick=true;}
-      else{ms.str=ms.nbi;}
+      else{var nxt=-1;for(var _ni=0;_ni<sc.bm.length;_ni++){if(!sc.bm[_ni].out&&_ni!==ms.ns&&sc.bm[_ni].b===0){nxt=_ni;break;}}if(nxt>=0)ms.str=nxt;}
     }}else{const rns=out.rn;ms.rn+=rns;sc.r+=rns;bsc.r+=rns;bsc.b++;bwsc.r+=rns;if(rns===4)bsc.f++;if(rns===6)bsc.s++;rd=rns===0?'0':String(rns);if(ms.pship)ms.pship.r+=rns;if(rns%2===1){const tmp=ms.str;ms.str=ms.ns;ms.ns=tmp;}}if(leg){ms.obl++;bwsc.b++;sc.b++;if(ms.obl>=6){ms.ov++;ms.obl=0;bwsc.o++;bwsc.e=bwsc.o>0?+(bwsc.r/bwsc.o).toFixed(1):0;const tmp2=ms.str;ms.str=ms.ns;ms.ns=tmp2;ms.lastBwi=ms.bwi;ms.bwi=null;if(ms.bowl!==G.teamId)ms.field=aiSetField(ms);
       // Rain check at end of each over in 2nd innings
       if(ms.inn===2&&!ms.rain)triggerRain(ms);
@@ -271,8 +290,9 @@ function drsAccept(ms) {
   // Wicket stands, move to batsman pick
   ms.needDRS = false;
   ms.lastWkt = null;
-  var bmLen=ms.sc[ms.bat].bm.length;
-  if (ms.nbi < bmLen && ms.wk < 10) {
+  var sc=ms.sc[ms.bat];
+  var hasNext=ms.wk<10&&sc.bm.some(function(b,i){return!b.out&&i!==ms.ns&&b.b===0;});
+  if (hasNext) {
     ms.needBatPick = true;
   }
   save(); render();
@@ -309,8 +329,9 @@ function drsReview(ms) {
     ms.comm.unshift({o: ms.ov + '.' + ms.obl, r: 'DRS', t: '<strong>DRS REVIEW — UPHELD! ❌</strong> ' + (ms.lastWkt ? ms.lastWkt.batName : 'Batsman') + ' has to go. ' + ms.drs[G.teamId] + ' review' + (ms.drs[G.teamId] !== 1 ? 's' : '') + ' remaining.', tp: 'drs'});
     showToast('DRS Failed! Decision upheld.');
     // Move to batsman pick
-    var bmLen2=ms.sc[ms.bat].bm.length;
-    if (ms.nbi < bmLen2 && ms.wk < 10) {
+    var sc3=ms.sc[ms.bat];
+    var hasNext3=ms.wk<10&&sc3.bm.some(function(b,i){return!b.out&&i!==ms.ns&&b.b===0;});
+    if (hasNext3) {
       ms.needBatPick = true;
     }
   }
@@ -565,6 +586,6 @@ function advPO(){const q=G.playoffMatches;if(q[0].done&&q[1].done&&!q[2].h){q[2]
   if(q[3].done){G.champion=q[3].res;if(G.champion===G.teamId){if(!G.achievements)G.achievements={};G.achievements.champion={date:G.matchDay};}}
   save();}
 function save(){try{localStorage.setItem('cd5',JSON.stringify(G));}catch(e){}}
-function load(){try{const d=localStorage.getItem('cd5');if(d){var p=JSON.parse(d);if(!p.subPool||p.subPool===undefined){localStorage.removeItem('cd5');return false;}G=p;if(!G.captains)G.captains={};if(!G.news)G.news=[];if(!G.subPool)G.subPool=[];if(!G.achievements)G.achievements={};if(!G.playingXI)G.playingXI={};if(!G.standings)G.standings={};if(!G.form)G.form={};if(!G.pstats)G.pstats={};for(var _k in G.pstats){if(!G.pstats[_k].recent)G.pstats[_k].recent=[];if(!G.pstats[_k].recentWkts)G.pstats[_k].recentWkts=[];}if(G.matchState){if(!G.matchState.batAgg)G.matchState.batAgg={};if(!G.matchState.impSub)G.matchState.impSub={};if(!G.matchState.subPool)G.matchState.subPool={};if(G.matchState.preMatch===undefined)G.matchState.preMatch=false;if(G.matchState.needDRS===undefined)G.matchState.needDRS=false;if(!G.matchState.pitch)G.matchState.pitch=genPitch();if(!G.matchState.drs)G.matchState.drs={};if(!G.matchState.worm)G.matchState.worm={};if(!G.matchState.pship)G.matchState.pship={r:0,b:0,p1:0,p2:1};if(!G.matchState.mvp)G.matchState.mvp=null;if(!G.matchState.field)G.matchState.field='balanced';if(!G.matchState.timeout)G.matchState.timeout={};if(!G.matchState.soScores)G.matchState.soScores=null;}return true;}}catch(e){localStorage.removeItem('cd5');}return false;}
+function load(){try{const d=localStorage.getItem('cd5');if(d){var p=JSON.parse(d);if(!p.subPool||p.subPool===undefined){localStorage.removeItem('cd5');return false;}G=p;if(!G.captains)G.captains={};if(!G.news)G.news=[];if(!G.subPool)G.subPool=[];if(!G.achievements)G.achievements={};if(!G.playingXI)G.playingXI={};if(!G.standings)G.standings={};if(!G.form)G.form={};if(!G.pstats)G.pstats={};for(var _k in G.pstats){if(!G.pstats[_k].recent)G.pstats[_k].recent=[];if(!G.pstats[_k].recentWkts)G.pstats[_k].recentWkts=[];if(typeof G.pstats[_k].form==='undefined')G.pstats[_k].form=0;if(typeof G.pstats[_k].feedbackShield==='undefined')G.pstats[_k].feedbackShield=false;}if(G.matchState){if(!G.matchState.batAgg)G.matchState.batAgg={};if(!G.matchState.impSub)G.matchState.impSub={};if(!G.matchState.subPool)G.matchState.subPool={};if(G.matchState.preMatch===undefined)G.matchState.preMatch=false;if(G.matchState.needDRS===undefined)G.matchState.needDRS=false;if(!G.matchState.pitch)G.matchState.pitch=genPitch();if(!G.matchState.drs)G.matchState.drs={};if(!G.matchState.worm)G.matchState.worm={};if(!G.matchState.pship)G.matchState.pship={r:0,b:0,p1:0,p2:1};if(!G.matchState.mvp)G.matchState.mvp=null;if(!G.matchState.field)G.matchState.field='balanced';if(!G.matchState.timeout)G.matchState.timeout={};if(!G.matchState.soScores)G.matchState.soScores=null;}return true;}}catch(e){localStorage.removeItem('cd5');}return false;}
 function showToast(m){const t=document.getElementById('toast');t.textContent='🏏 '+m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
 
