@@ -146,7 +146,7 @@ function genNews(ms,wid,lid){
 // Game initialization
 function initGame(name,tid){
   G.playerName=name.replace(/[<>&"']/g,'');G.teamId=tid;G.teams={};G.players={};G.standings={};G.form={};G.pstats={};G.news=[];G.playingXI={};G.captains={};
-  TEAMS.forEach(t=>{G.teams[t.id]={...t};G.players[t.id]=SQ[t.id].map((p,i)=>({id:t.id+'_'+i,name:p.n,team:t.id,role:p.r,bat:p.b,bowl:p.w,overseas:p.o,bt:p.bt||'medium'}));G.standings[t.id]={p:0,w:0,l:0,pts:0,nrr:0,rf:0,bf:0,ra:0,ba:0};G.form[t.id]=[];});TEAMS.forEach(t=>{G.playingXI[t.id]=bestXI(t.id);});
+  TEAMS.forEach(t=>{G.teams[t.id]={...t};G.players[t.id]=SQ[t.id].map((p,i)=>({id:t.id+'_'+i,name:p.n,team:t.id,role:p.r,bat:p.b,bowl:p.w,overseas:p.o,bt:p.bt||'medium',field:p.f||60}));G.standings[t.id]={p:0,w:0,l:0,pts:0,nrr:0,rf:0,bf:0,ra:0,ba:0};G.form[t.id]=[];});TEAMS.forEach(t=>{G.playingXI[t.id]=bestXI(t.id);});
   TEAMS.forEach(t=>{var cn=DEF_CAPS[t.id];var cp=G.players[t.id].find(p=>p.name===cn);G.captains[t.id]=cp?cp.id:G.playingXI[t.id][0];});
   G.schedule=genSchedule();G.matchDay=0;G.season='league';G.champion=null;G.playoffMatches=[];G.matchState=null;save();G.screen='dashboard';render();showToast('Welcome '+name+'! Season started!');
 }
@@ -358,6 +358,7 @@ function gp(pid){for(const tid in G.players){const p=G.players[tid].find(x=>x.id
 function gt(tid){return G.teams[tid]||TEAMS.find(t=>t.id===tid);}
 function gbo(tid){return G.playingXI[tid].map(pid=>gp(pid)).filter(Boolean);}
 function gbw(tid){return G.playingXI[tid].map(pid=>gp(pid)).filter(p=>p&&(p.role==='BOWL'||p.role==='AR'));}
+function getAvgFielding(tid){var xi=G.playingXI[tid]||[];var total=0;xi.forEach(function(id){var p=gp(id);if(p)total+=p.field||60;});return xi.length?Math.round(total/xi.length):60;}
 
 // Batting position helper
 function batPos(p){if(POS[p.name])return POS[p.name];if(p.role==='BOWL')return 10;if(p.role==='AR')return 7;if(p.role==='WK')return p.bat>=75?2:6;return p.bat>=80?2:p.bat>=65?4:5;}
@@ -431,8 +432,9 @@ var strTempMod=ms.tempModifiers?ms.tempModifiers.find(function(m){return m.playe
 if(strTempMod)strAgg=Math.max(10,Math.min(100,strAgg+strTempMod.modifier));
 let out=simBall(str,bw,strAgg,phase);const ovStr=ms.ov+'.'+ms.obl;const bsc=sc.bm[ms.str];let bwsc=sc.bw.find(b=>b.id===bw.id);if(!bwsc){sc.bw.push({id:bw.id,n:bw.name,o:0,b:0,r:0,w:0,e:0});bwsc=sc.bw.find(b=>b.id===bw.id);}ms._commStrIdx=ms.str;var ct=ms.bat===G.teamId||ms.bowl===G.teamId?generateCommentary(ms,out,str,bw):getCom(out.t,str,bw);
 // === MATCH EVENTS ===
-// Dropped catch: 12% of wickets become dots
-if(out.t==='wicket'&&Math.random()<0.12){
+// Dropped catch: chance depends on fielding team's avg fielding rating
+var avgFielding=getAvgFielding(ms.bowl);
+if(out.t==='wicket'&&Math.random()<(0.18-avgFielding/1000)){
   out={t:'dot',rn:0,p:0};
   ms.droppedCatches.push({batId:sc.bm[ms.str].id,runs:sc.bm[ms.str].r,over:ms.ov+'.'+ms.obl});
   ct='<strong>DROPPED!</strong> Put down in the field! <strong>'+str.name+'</strong> survives on '+sc.bm[ms.str].r+'!';
@@ -447,7 +449,7 @@ else if(out.t==='wicket'&&Math.random()<0.08){
 }
 // Aggressive running: convert some dots to singles, with run-out risk
 if(ms.runningStyle==='aggressive'&&out.t==='dot'){
-  if(Math.random()<0.03){out={t:'wicket',rn:0,p:0};ct='<strong>RUN OUT!</strong> Risky running and a direct hit! <strong>'+str.name+'</strong> has to go!';}
+  if(Math.random()<(0.02+avgFielding/2000)){out={t:'wicket',rn:0,p:0};ct='<strong>RUN OUT!</strong> Risky running and a direct hit! <strong>'+str.name+'</strong> has to go!';}
   else if(Math.random()<0.12){out={t:'single',rn:1,p:0};ct+=' Quick running! They turn it into a single.';}
 }
 // === END MATCH EVENTS ===
