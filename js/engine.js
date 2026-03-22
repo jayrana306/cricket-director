@@ -185,6 +185,7 @@ function updateForm(pid,ms,tid){
 function isCaptain(pid){for(var tid in G.captains){if(G.captains[tid]===pid)return true;}return false;}
 function capTag(pid){return isCaptain(pid)?'<span style="font-size:0.5rem;font-weight:800;color:var(--o);background:rgba(255,176,32,0.12);padding:0.05rem 0.25rem;border-radius:3px;margin-left:0.25rem;vertical-align:middle">C</span>':'';}
 function getCaptainType(pid){var p=gp(pid);if(!p)return'calm';if(p.role==='WK')return'calm';if(p.bat>=80&&p.bowl<40)return'aggressive';if(p.bowl>=60||p.role==='AR')return'tactical';if(p.bat>=70)return'aggressive';return'calm';}
+function getPersonality(pid){var p=gp(pid);if(!p)return'neutral';var s=getPS(pid);if(s.personality)return s.personality;var pers=p.bat>=80&&p.bowl>=60?'confident':p.bat>=80?'confident':p.bowl>=75?'disciplined':'neutral';s.personality=pers;return pers;}
 
 // Ball simulation
 function simBall(bat,bowl,agg=50,phase='mid'){
