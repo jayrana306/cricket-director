@@ -372,10 +372,46 @@ function rPhaseApproach(ms){
 }
 function rBatTactics(ms){
   if(!ms||ms.bat!==G.teamId)return'';
-  var bwList=ms.sc[ms.bat].bw.filter(function(b){return b.o>0||b.b>0;});
-  if(!bwList.length)return'';
+  var bwList=ms.sc[ms.bat]?ms.sc[ms.bat].bw.filter(function(b){return b.o>0||b.b>0;}):[];
+  var agg=ms.agg||50;
+  var curM=agg<=30?'defend':agg<=55?'normal':agg<=75?'attack':'slog';
   var runStyle=ms.runningStyle||'safe';
-  return'<div class="c cs" style="margin-bottom:0.5rem"><div style="font-size:0.72rem;font-weight:700;margin-bottom:0.3rem">⚔️ Tactics</div><div style="display:flex;gap:0.3rem;margin-bottom:0.3rem;flex-wrap:wrap">'+bwList.slice(0,5).map(function(b){var isTgt=ms.targetBowler===b.id;var isRsp=ms.respectBowler===b.id;return'<div style="padding:0.2rem 0.4rem;border-radius:6px;font-size:0.6rem;border:1px solid '+(isTgt?'rgba(255,77,106,0.3)':isRsp?'rgba(61,139,253,0.3)':'var(--bd)')+';background:'+(isTgt?'rgba(255,77,106,0.06)':isRsp?'rgba(61,139,253,0.06)':'transparent')+';cursor:pointer;transition:all 0.2s" onclick="var ms=G.matchState;if(ms.targetBowler===\''+b.id+'\')ms.targetBowler=null;else if(ms.respectBowler===\''+b.id+'\')ms.respectBowler=null;else if(!ms.targetBowler)ms.targetBowler=\''+b.id+'\';else ms.respectBowler=\''+b.id+'\';render()"><span style="font-weight:700;color:'+(isTgt?'var(--r)':isRsp?'var(--b)':'var(--t)')+'">'+b.n.split(' ').pop()+'</span> <span style="color:var(--t3)">'+b.o+'-'+b.w+'-'+b.r+'</span>'+(isTgt?' 🎯':'')+(isRsp?' 🛡️':'')+'</div>';}).join('')+'</div><div style="display:flex;gap:0.3rem;font-size:0.6rem;align-items:center"><span style="color:var(--t3)">🏃 Running:</span><span style="cursor:pointer;padding:0.15rem 0.35rem;border-radius:5px;border:1px solid '+(runStyle==='safe'?'rgba(0,229,155,0.2)':'var(--bd)')+';color:'+(runStyle==='safe'?'var(--g)':'var(--t3)')+'" onclick="G.matchState.runningStyle=\'safe\';render()">Safe</span><span style="cursor:pointer;padding:0.15rem 0.35rem;border-radius:5px;border:1px solid '+(runStyle==='aggressive'?'rgba(255,77,106,0.2)':'var(--bd)')+';color:'+(runStyle==='aggressive'?'var(--r)':'var(--t3)')+'" onclick="G.matchState.runningStyle=\'aggressive\';render()">Push</span><span style="cursor:pointer;padding:0.15rem 0.35rem;border-radius:5px;border:1px solid '+(ms.aerialIntent?'rgba(255,176,32,0.2)':'var(--bd)')+';color:'+(ms.aerialIntent?'var(--o)':'var(--t3)')+'" onclick="G.matchState.aerialIntent=!G.matchState.aerialIntent;render()">'+(ms.aerialIntent?'🎯 Aerial':'🔄 Rotate')+'</span></div></div>';
+  var intent=ms.aerialIntent;
+  var html='<div class="c" style="margin-bottom:0.6rem;padding:0.75rem">';
+  html+='<div style="font-family:Sora,sans-serif;font-weight:700;font-size:0.82rem;margin-bottom:0.5rem">🏏 Batting Tactics</div>';
+  html+='<div style="margin-bottom:0.5rem"><div style="font-size:0.65rem;color:var(--t3);margin-bottom:0.25rem;font-weight:600">MENTALITY</div>';
+  html+='<div style="display:flex;gap:0.25rem">';
+  var mentalities=[{k:'defend',v:25,l:'🛡️ Defend',c:'var(--b)'},{k:'normal',v:50,l:'⚖️ Normal',c:'var(--t)'},{k:'attack',v:70,l:'⚔️ Attack',c:'var(--o)'},{k:'slog',v:90,l:'🔥 Slog',c:'var(--r)'}];
+  mentalities.forEach(function(m){
+    var sel=curM===m.k;
+    html+='<div style="flex:1;padding:0.4rem 0.3rem;border-radius:8px;border:1px solid '+(sel?'rgba(0,229,155,0.3)':'var(--bd)')+';background:'+(sel?'rgba(0,229,155,0.06)':'transparent')+';cursor:pointer;text-align:center;transition:all 0.15s" onclick="G.matchState.agg='+m.v+';render()"><div style="font-size:0.72rem;font-weight:700;color:'+(sel?'var(--g)':m.c)+'">'+m.l+'</div></div>';
+  });
+  html+='</div></div>';
+  html+='<div style="display:flex;gap:0.4rem">';
+  html+='<div style="flex:1"><div style="font-size:0.65rem;color:var(--t3);margin-bottom:0.25rem;font-weight:600">RUNNING</div>';
+  html+='<div style="display:flex;gap:0.25rem">';
+  html+='<div style="flex:1;padding:0.35rem;border-radius:7px;border:1px solid '+(runStyle==='safe'?'rgba(0,229,155,0.25)':'var(--bd)')+';background:'+(runStyle==='safe'?'rgba(0,229,155,0.05)':'transparent')+';cursor:pointer;text-align:center;font-size:0.65rem;font-weight:600;color:'+(runStyle==='safe'?'var(--g)':'var(--t3)')+'" onclick="G.matchState.runningStyle=\'safe\';render()">🚶 Safe</div>';
+  html+='<div style="flex:1;padding:0.35rem;border-radius:7px;border:1px solid '+(runStyle==='aggressive'?'rgba(255,77,106,0.25)':'var(--bd)')+';background:'+(runStyle==='aggressive'?'rgba(255,77,106,0.05)':'transparent')+';cursor:pointer;text-align:center;font-size:0.65rem;font-weight:600;color:'+(runStyle==='aggressive'?'var(--r)':'var(--t3)')+'" onclick="G.matchState.runningStyle=\'aggressive\';render()">🏃 Risky<div style="font-size:0.5rem;color:var(--t3);font-weight:400">Run outs possible</div></div>';
+  html+='</div></div>';
+  html+='<div style="flex:1"><div style="font-size:0.65rem;color:var(--t3);margin-bottom:0.25rem;font-weight:600">VS DEFENSIVE FIELD</div>';
+  html+='<div style="display:flex;gap:0.25rem">';
+  html+='<div style="flex:1;padding:0.35rem;border-radius:7px;border:1px solid '+(!intent?'rgba(0,229,155,0.25)':'var(--bd)')+';background:'+(!intent?'rgba(0,229,155,0.05)':'transparent')+';cursor:pointer;text-align:center;font-size:0.65rem;font-weight:600;color:'+(!intent?'var(--g)':'var(--t3)')+'" onclick="G.matchState.aerialIntent=false;render()">🔄 Singles</div>';
+  html+='<div style="flex:1;padding:0.35rem;border-radius:7px;border:1px solid '+(intent?'rgba(255,176,32,0.25)':'var(--bd)')+';background:'+(intent?'rgba(255,176,32,0.05)':'transparent')+';cursor:pointer;text-align:center;font-size:0.65rem;font-weight:600;color:'+(intent?'var(--o)':'var(--t3)')+'" onclick="G.matchState.aerialIntent=true;render()">🚀 Lofted<div style="font-size:0.5rem;color:var(--t3);font-weight:400">More sixes, more risk</div></div>';
+  html+='</div></div>';
+  html+='</div>';
+  if(bwList.length){
+    html+='<div style="margin-top:0.5rem"><div style="font-size:0.65rem;color:var(--t3);margin-bottom:0.25rem;font-weight:600">TARGET BOWLER <span style="font-weight:400">(tap to target, tap again to clear)</span></div>';
+    html+='<div style="display:flex;gap:0.2rem;flex-wrap:wrap">';
+    bwList.slice(0,6).forEach(function(b){
+      var isTgt=ms.targetBowler===b.id;
+      var isRsp=ms.respectBowler===b.id;
+      var eco=b.o>0?(b.r/b.o).toFixed(1):'-';
+      html+='<div style="padding:0.25rem 0.45rem;border-radius:7px;font-size:0.62rem;border:1px solid '+(isTgt?'rgba(255,77,106,0.3)':isRsp?'rgba(61,139,253,0.3)':'var(--bd)')+';background:'+(isTgt?'rgba(255,77,106,0.06)':isRsp?'rgba(61,139,253,0.06)':'transparent')+';cursor:pointer;transition:all 0.15s" onclick="var ms=G.matchState;if(ms.targetBowler===\''+b.id+'\'){ms.targetBowler=null;}else if(ms.respectBowler===\''+b.id+'\'){ms.respectBowler=null;}else{ms.targetBowler=\''+b.id+'\';}render()"><span style="font-weight:700;color:'+(isTgt?'var(--r)':isRsp?'var(--b)':'var(--t)')+'">'+b.n.split(' ').pop()+'</span> <span class="mono" style="color:var(--t3);font-size:0.58rem">'+eco+'</span>'+(isTgt?' 🎯':'')+(isRsp?' 🛡️':'')+'</div>';
+    });
+    html+='</div></div>';
+  }
+  html+='</div>';
+  return html;
 }
 function rCrease(ms){var sc=ms.sc[ms.bat];if(!sc||!sc.bm||!sc.bm.length)return'';var strBm=sc.bm[ms.str],nsBm=sc.bm[ms.ns];if(!strBm)return'';var strP=gp(strBm.id),nsP=nsBm?gp(nsBm.id):null;return'<div class="crease-card">'+'<div class="crease-bat striker"><div class="bat-name">\ud83c\udfcf '+strBm.n+capTag(strBm.id)+'*</div><div class="bat-score">'+strBm.r+'<span style="font-size:0.7rem;color:var(--t3)"> ('+strBm.b+')</span></div><div class="bat-detail">'+strBm.f+' fours \u00b7 '+strBm.s+' sixes \u00b7 SR '+strBm.sr+'</div></div>'+(nsBm?'<div class="crease-bat"><div class="bat-name">'+nsBm.n+capTag(nsBm.id)+'</div><div class="bat-score">'+nsBm.r+'<span style="font-size:0.7rem;color:var(--t3)"> ('+nsBm.b+')</span></div><div class="bat-detail">'+nsBm.f+' fours \u00b7 '+nsBm.s+' sixes \u00b7 SR '+nsBm.sr+'</div></div>':'')+'</div>';}
 function rMatchHeader(ms){var sc1=ms.sc[ms.bf],sc2=ms.sc[ms.bowlF];var tgtStr=ms.tgt?'<div class="match-target">Target: '+ms.tgt+'</div>':'';var needStr='';if(ms.tgt&&ms.inn===2){var need=ms.tgt-ms.rn;var maxOv=ms.rain&&ms.rain.revisedOvers?ms.rain.revisedOvers:20;var bl=Math.max(1,(maxOv-ms.ov)*6-ms.obl);var rrr=(need/(bl/6)).toFixed(2);needStr='<div class="match-need">'+gt(ms.bat).short+' need '+need+' from '+bl+' balls \u00b7 RRR: '+rrr+'</div>';}var isSO=ms.superOver&&ms.soScores!==null;var pitchLbl=ms.pitch?{batting:'\ud83d\udfe2 Batting',balanced:'\ud83d\udfe1 Balanced',seaming:'\ud83d\udd34 Seaming',spinning:'\ud83d\udd35 Spinning'}[ms.pitch.type]||'':'';var dewLbl=ms.pitch&&ms.pitch.dew&&ms.inn===2?' \u00b7 \ud83d\udca7 Dew':'';return'<div class="match-header"><div class="match-header-inner"><div class="match-team"><div class="match-badge" style="background:'+gt(ms.bf).bg+';box-shadow:0 4px 15px '+gt(ms.bf).c+'33">'+gt(ms.bf).short+'</div><div class="match-score">'+sc1.r+'/'+sc1.w+'</div><div class="match-overs">('+sc1.o+'.'+sc1.b+')</div></div><div class="match-center">'+tgtStr+needStr+'<div class="mvs">'+(isSO?'SUPER OVER':'INN '+ms.inn)+'</div>'+(pitchLbl?'<div style="font-size:0.6rem;color:var(--t3)">'+pitchLbl+dewLbl+'</div>':'')+'</div><div class="match-team"><div class="match-badge" style="background:'+gt(ms.bowlF).bg+';box-shadow:0 4px 15px '+gt(ms.bowlF).c+'33">'+gt(ms.bowlF).short+'</div><div class="match-score">'+sc2.r+'/'+sc2.w+'</div><div class="match-overs">('+sc2.o+'.'+sc2.b+')</div></div></div></div>';}
@@ -422,7 +458,20 @@ function endMatch(){
 }
 function pob(){if(!G.matchState)return;var ms=G.matchState;if(ms.superOver&&ms.soScores!==null){if(ms.soBreak||ms.needBowlPick||ms.needBatPick){save();render();return;}playSO(ms);save();render();return;}playB(ms);if(ms.done)fpod(ms);save();render();}
 function poo(){if(!G.matchState)return;var ms=G.matchState;if(ms.superOver&&ms.soScores!==null){while(!ms.done&&!ms.soBreak&&!ms.needBowlPick&&!ms.needBatPick&&ms.ov<1&&ms.wk<2)playSO(ms);if(ms.done)fpod(ms);save();render();return;}var so=ms.ov;while(!ms.done&&!ms.ibrk&&!ms.needBowlPick&&!ms.needBatPick&&!ms.needDRS&&!ms.tacticalPause&&ms.ov===so){if(ms.bat===G.teamId&&ms.phaseApproach){var _ph=getPhase(ms.ov);var _pk=_ph==='pp'?'pp':_ph==='mid'?'mid':'death';var _ap=ms.phaseApproach[_pk];if(_ap==='aggressive'||_ap==='allout')ms.agg=65+Math.floor(Math.random()*20);else if(_ap==='steady'||_ap==='accumulate')ms.agg=35+Math.floor(Math.random()*20);else if(_ap==='accelerate'||_ap==='controlled')ms.agg=55+Math.floor(Math.random()*20);}playB(ms);}if(ms.done)fpod(ms);save();render();}
-function sri(){if(!G.matchState)return;var ms=G.matchState;while(!ms.done&&!ms.ibrk&&!ms.needBatPick&&!ms.needDRS&&!ms.tacticalPause){if(ms.bat!==G.teamId)ms.agg=aiAgg(ms);if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}if(ms.bat===G.teamId&&ms.phaseApproach){var _ph=getPhase(ms.ov);var _pk=_ph==='pp'?'pp':_ph==='mid'?'mid':'death';var _ap=ms.phaseApproach[_pk];if(_ap==='aggressive'||_ap==='allout')ms.agg=65+Math.floor(Math.random()*20);else if(_ap==='steady'||_ap==='accumulate')ms.agg=35+Math.floor(Math.random()*20);else if(_ap==='accelerate'||_ap==='controlled')ms.agg=55+Math.floor(Math.random()*20);}playB(ms);}if(ms.done)fpod(ms);save();render();}
+function sri(){if(!G.matchState)return;var ms=G.matchState;
+  while(!ms.done&&!ms.ibrk){
+    if(ms.bat!==G.teamId)ms.agg=aiAgg(ms);
+    else if(ms.phaseApproach){var _ph=getPhase(ms.ov);var _pk=_ph==='pp'?'pp':_ph==='mid'?'mid':'death';var _ap=ms.phaseApproach[_pk];if(_ap==='aggressive'||_ap==='allout')ms.agg=65+Math.floor(Math.random()*20);else if(_ap==='steady'||_ap==='accumulate')ms.agg=35+Math.floor(Math.random()*20);else if(_ap==='accelerate'||_ap==='controlled')ms.agg=55+Math.floor(Math.random()*20);}
+    if(ms.needBowlPick){ms.bwi=autoPickBowler(ms);ms.needBowlPick=false;}
+    if(ms.needBatPick){
+      var sc=ms.sc[ms.bat];if(sc&&sc.bm){for(var _bi=0;_bi<sc.bm.length;_bi++){if(!sc.bm[_bi].out&&_bi!==ms.ns&&sc.bm[_bi].b===0){ms.str=_bi;break;}}}
+      ms.needBatPick=false;
+    }
+    if(ms.needDRS){ms.needDRS=false;ms.lastWkt=null;}
+    if(ms.tacticalPause){ms.tacticalPause=null;}
+    playB(ms);
+  }
+  if(ms.done)fpod(ms);save();render();}
 
 // ===== ACHIEVEMENTS SCREEN =====
 function rAchievements() {
