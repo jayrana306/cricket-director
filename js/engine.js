@@ -217,7 +217,40 @@ function simBall(bat,bowl,agg=50,phase='mid'){
   let r=Math.random(),c=0;for(const o of outs){c+=o.p;if(r<=c)return o;}return outs[0];
 }
 
-// Commentary
+// Layer 1 commentary engine
+function getBowlerType(pid){var p=gp(pid);return p&&p.bt?p.bt:'medium';}
+function pickTemplate(category,bt,phase,agg,lastUsed){
+  var pool=COM2[category]||COM2.dot;
+  var recent=lastUsed||[];
+  var valid=[];
+  for(var i=0;i<pool.length;i++){
+    var t=pool[i];
+    if(recent.indexOf(i)>=0)continue;
+    var btOk=t.bt.indexOf('any')>=0||t.bt.indexOf(bt)>=0;
+    var phOk=t.phase.indexOf('any')>=0;
+    if(!phOk)for(var j=0;j<t.phase.length;j++){if(t.phase[j]===phase){phOk=true;break;}}
+    var aggOk=agg>=t.agg[0]&&agg<=t.agg[1];
+    if(btOk&&phOk&&aggOk)valid.push(i);
+  }
+  if(!valid.length){valid=[];for(var i=0;i<pool.length;i++){if(recent.indexOf(i)<0)valid.push(i);};}
+  if(!valid.length){for(var i=0;i<pool.length;i++)valid.push(i);}
+  var pick=valid[Math.floor(Math.random()*valid.length)];
+  return{text:pool[pick].text,idx:pick};
+}
+function generateCommentary(ms,out,bat,bowl){
+  var bt=getBowlerType(ms.bwi);
+  var phase=getPhase(ms.ov);
+  var agg=(ms.isUserBatting&&ms.batAgg&&ms.batAgg[bat.id])?ms.batAgg[bat.id]:ms.agg;
+  var category=out.t==='dot'?'dot':out.t;
+  if(!ms.lastComms)ms.lastComms={};
+  if(!ms.lastComms[category])ms.lastComms[category]=[];
+  var result=pickTemplate(category,bt,phase,agg,ms.lastComms[category]);
+  ms.lastComms[category].push(result.idx);
+  if(ms.lastComms[category].length>15)ms.lastComms[category].shift();
+  return'<strong>'+bowl.name+'</strong> to <strong>'+bat.name+'</strong>, '+result.text;
+}
+
+// Commentary (fast path for AI vs AI matches)
 function getCom(t,bat,bowl){const tpl=COM[t]||COM.dot;return'<strong>'+bowl.name+'</strong> to <strong>'+bat.name+'</strong>, '+tpl[Math.floor(Math.random()*tpl.length)];}
 
 // Player/team lookups
@@ -268,7 +301,7 @@ function playB(ms){if(ms.done||ms.ibrk||ms.needBowlPick||ms.needBatPick||ms.need
   var bscChk=sc.bm[ms.str];if(bscChk&&bscChk.out){for(var _fi=0;_fi<sc.bm.length;_fi++){var _fb=sc.bm[_fi];if(_fb&&!_fb.out&&_fi!==ms.ns){ms.str=_fi;break;}}if(sc.bm[ms.str]&&sc.bm[ms.str].out)return null;}
   // Use scorecard as source of truth for batsman (stays in sync after impact subs)
   const str=gp(sc.bm[ms.str].id);if(!str)return null;
-  if(ms.obl===0&&!ms.bwi){if(ms.isUserBowling&&blt===G.teamId){ms.needBowlPick=true;return null;}else{ms.bwi=autoPickBowler(ms);}}const bw=gp(ms.bwi);const phase=getPhase(ms.ov);const strAgg=(ms.isUserBatting&&ms.batAgg&&ms.batAgg[str.id])?ms.batAgg[str.id]:ms.agg;const out=simBall(str,bw,strAgg,phase);const ovStr=ms.ov+'.'+ms.obl;const bsc=sc.bm[ms.str];let bwsc=sc.bw.find(b=>b.id===bw.id);if(!bwsc){sc.bw.push({id:bw.id,n:bw.name,o:0,b:0,r:0,w:0,e:0});bwsc=sc.bw.find(b=>b.id===bw.id);}let leg=true,rd='',ct=getCom(out.t,str,bw);if(out.t==='wide'){leg=false;ms.rn++;sc.r++;bwsc.r++;rd='WD';}else if(out.t==='noball'){leg=false;ms.rn++;sc.r++;bwsc.r++;bsc.b++;rd='NB';}else if(out.t==='wicket'){bsc.b++;bsc.out=true;var dTypes=['Caught at mid-off','Bowled','Caught behind','LBW','Caught at deep mid-wicket','Caught at slip','Run out','Stumped','Caught at long-on','Caught & Bowled'];var dt=dTypes[Math.floor(Math.random()*dTypes.length)];var bowlBO=gbo(blt);var keeper=bowlBO.find(function(p){return p.role==='WK';});var keeperName=keeper?keeper.name:'keeper';bsc.ho=dt.includes('Bowled')?'b '+bw.name:dt.includes('LBW')?'lbw '+bw.name:dt.includes('Run out')?'run out':dt.includes('Stumped')?'st \u2020'+keeperName+' b '+bw.name:dt.includes('Caught & Bowled')?'c & b '+bw.name:dt.includes('Caught behind')?'c \u2020'+keeperName+' b '+bw.name:'c sub b '+bw.name;ms.wk++;sc.w++;bwsc.w++;sc.fow.push({r:ms.rn,w:ms.wk,bn:str.name});rd='W';ms.lastPship=ms.pship?{r:ms.pship.r,b:ms.pship.b,p1:ms.pship.p1,p2:ms.pship.p2}:null;if(ms.pship)ms.pship={r:0,b:0,p1:ms.str,p2:ms.ns};
+  if(ms.obl===0&&!ms.bwi){if(ms.isUserBowling&&blt===G.teamId){ms.needBowlPick=true;return null;}else{ms.bwi=autoPickBowler(ms);}}const bw=gp(ms.bwi);const phase=getPhase(ms.ov);const strAgg=(ms.isUserBatting&&ms.batAgg&&ms.batAgg[str.id])?ms.batAgg[str.id]:ms.agg;const out=simBall(str,bw,strAgg,phase);const ovStr=ms.ov+'.'+ms.obl;const bsc=sc.bm[ms.str];let bwsc=sc.bw.find(b=>b.id===bw.id);if(!bwsc){sc.bw.push({id:bw.id,n:bw.name,o:0,b:0,r:0,w:0,e:0});bwsc=sc.bw.find(b=>b.id===bw.id);}ms._commStrIdx=ms.str;var ct=ms.bat===G.teamId||ms.bowl===G.teamId?generateCommentary(ms,out,str,bw):getCom(out.t,str,bw);let leg=true,rd='';if(out.t==='wide'){leg=false;ms.rn++;sc.r++;bwsc.r++;rd='WD';}else if(out.t==='noball'){leg=false;ms.rn++;sc.r++;bwsc.r++;bsc.b++;rd='NB';}else if(out.t==='wicket'){bsc.b++;bsc.out=true;var dTypes=['Caught at mid-off','Bowled','Caught behind','LBW','Caught at deep mid-wicket','Caught at slip','Run out','Stumped','Caught at long-on','Caught & Bowled'];var dt=dTypes[Math.floor(Math.random()*dTypes.length)];var bowlBO=gbo(blt);var keeper=bowlBO.find(function(p){return p.role==='WK';});var keeperName=keeper?keeper.name:'keeper';bsc.ho=dt.includes('Bowled')?'b '+bw.name:dt.includes('LBW')?'lbw '+bw.name:dt.includes('Run out')?'run out':dt.includes('Stumped')?'st \u2020'+keeperName+' b '+bw.name:dt.includes('Caught & Bowled')?'c & b '+bw.name:dt.includes('Caught behind')?'c \u2020'+keeperName+' b '+bw.name:'c sub b '+bw.name;ms.wk++;sc.w++;bwsc.w++;sc.fow.push({r:ms.rn,w:ms.wk,bn:str.name});rd='W';ms.lastPship=ms.pship?{r:ms.pship.r,b:ms.pship.b,p1:ms.pship.p1,p2:ms.pship.p2}:null;if(ms.pship)ms.pship={r:0,b:0,p1:ms.str,p2:ms.ns};
     // Save wicket info for potential DRS reversal
     ms.lastWkt={strIdx:ms.str,nsIdx:ms.ns,bscIdx:ms.str,bwId:bw.id,ho:bsc.ho,batName:str.name,bowlName:bw.name,dismissal:dt};
     ms.nbi++;var hasNext=ms.wk<10&&sc.bm.some(function(b,i){return!b.out&&i!==ms.ns&&b.b===0;});if(hasNext){

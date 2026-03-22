@@ -52,5 +52,146 @@ const POS={
 // Commentary templates
 const COM={dot:['Defended solidly.','Played and missed!','Good length, no run.','Beaten outside off!','Tight line, dot ball.','Left alone outside off.','Blocks it back.','Pushed to mid-on, no run.'],single:['Pushed into the gap for one.','Quick single taken.','Nudged to leg for a run.','Worked to mid-wicket, one run.','Dabbed to third man, single.'],double:['Driven through the gap, two!','Good running, two.','Placed wide of mid-off, two.'],triple:['Excellent running! Three taken.','Misfield! They scamper three.'],four:['FOUR! Driven beautifully through covers!','FOUR! Pulled away to the boundary!','FOUR! Slashed past point!','FOUR! Flicked off the pads!','FOUR! Crunched through extra cover!','FOUR! Cut hard, races to the fence!','FOUR! Swept fine, boundary!'],six:['SIX! Launched into the stands!','SIX! Massive! Over long-on!','SIX! Scooped over fine leg!','SIX! Smashed straight down the ground!','SIX! What a hit! Top tier!','SIX! Deposited over cow corner!'],wicket:['OUT! Caught at mid-off!','OUT! Bowled! Stumps destroyed!','OUT! Caught behind!','OUT! LBW, plumb!','OUT! Caught at deep mid-wicket!','OUT! Edged and taken at slip!','OUT! Spectacular catch!','OUT! Run out by a direct hit!','OUT! Bowled through the gate!','OUT! Stumped!'],wide:['Wide ball, down the leg side.','Called wide, too far outside off.'],noball:['No ball! Overstepping!','Free hit coming up!']};
 
+// Layer 1 context-aware commentary templates
+const COM2={
+dot:[
+  {text:'Defended solidly back down the pitch.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Played and missed! That nipped away late.',bt:['pace','medium'],phase:['any'],agg:[0,100]},
+  {text:'Good length delivery, pushed to mid-on. No run.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Beaten outside off stump! The edge didn\'t carry.',bt:['pace','medium'],phase:['any'],agg:[0,100]},
+  {text:'Tight line on off stump, dot ball.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Left alone outside off. Disciplined bowling.',bt:['pace'],phase:['any'],agg:[0,60]},
+  {text:'Blocks it back carefully to the bowler.',bt:['any'],phase:['any'],agg:[0,50]},
+  {text:'Pushed firmly to mid-on, no run.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Seams back in! Beaten on the inside edge.',bt:['pace','medium'],phase:['any'],agg:[0,100]},
+  {text:'Sharp bouncer! Ducked under it well.',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'Full toss jabbed back to the bowler.',bt:['pace'],phase:['death'],agg:[0,100]},
+  {text:'Tossed up, played back watchfully. No run.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'Floated wide of off stump, left alone.',bt:['spin'],phase:['any'],agg:[0,60]},
+  {text:'Dragged back, batsman waits for it. Dot.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'Grips the pitch and beats the inside edge! Lucky escape.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'Testing line outside off stump, no shot played.',bt:['any'],phase:['mid'],agg:[0,60]},
+  {text:'Short of a length, fended away to gully. Pressure building.',bt:['pace'],phase:['mid'],agg:[0,100]},
+  {text:'Dot ball in the powerplay. The field is up!',bt:['any'],phase:['pp'],agg:[0,100]},
+  {text:'Screwed up the yorker attempt, full ball blocked at the crease.',bt:['pace'],phase:['death'],agg:[0,100]},
+  {text:'Defended firmly under pressure. That dot is gold right now.',bt:['any'],phase:['death'],agg:[0,60]}
+],
+single:[
+  {text:'Pushed into the gap for one.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Quick single taken, sharp running between the wickets.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Nudged to leg for a comfortable run.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Worked to mid-wicket, one run.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Dabbed to third man, single taken.',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'Glanced to fine leg, they scamper a single.',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'Swept to square leg, quick single.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'Flicked to mid-wicket, rotates strike.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'Guided to third man, easy one.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Dropped into the covers, the fielder fumbles! Single taken.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Tucked behind square, single to keep the scoreboard ticking.',bt:['any'],phase:['mid'],agg:[0,60]},
+  {text:'Intelligent cricket, milks a single through mid-on.',bt:['spin'],phase:['mid'],agg:[0,50]},
+  {text:'Clipped off the pads, good running, one taken.',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'Smart placement to extra cover, easy single.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Squeezed through gully for a cheeky single.',bt:['pace'],phase:['any'],agg:[30,100]}
+],
+double:[
+  {text:'Driven through the gap, good running, two runs!',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Good running! They turn for two.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Placed wide of mid-off, two taken.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Hit to long-on, the fielder is slow to react! Two!',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Swept to deep fine leg, comfortable two.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'Driven through cover point, they push for two!',bt:['any'],phase:['any'],agg:[30,100]},
+  {text:'Turned to mid-wicket, excellent running for two.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'Clipped to deep mid-wicket, two runs.',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'Punched down the ground, they sprint back for two!',bt:['pace'],phase:['death'],agg:[30,100]},
+  {text:'Reverse swept to the fielder on the boundary, two runs.',bt:['spin'],phase:['mid'],agg:[40,100]},
+  {text:'Inside edge down to fine leg, two lucky runs.',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'Flicked hard to deep mid-on, scramble two.',bt:['any'],phase:['any'],agg:[0,100]}
+],
+triple:[
+  {text:'Excellent running! Three taken as the fielder misfields.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Misfield in the deep! They scamper three with great awareness.',bt:['any'],phase:['any'],agg:[0,100]}
+],
+four:[
+  {text:'FOUR! Driven beautifully through the covers!',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'FOUR! Pulled away to the square leg boundary!',bt:['pace'],phase:['any'],agg:[30,100]},
+  {text:'FOUR! Slashed hard, past point and away!',bt:['pace'],phase:['any'],agg:[40,100]},
+  {text:'FOUR! Flicked off the pads to fine leg!',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'FOUR! Crunched through extra cover!',bt:['any'],phase:['any'],agg:[40,100]},
+  {text:'FOUR! Cut hard past backward point, races to the fence!',bt:['pace'],phase:['any'],agg:[30,100]},
+  {text:'FOUR! Swept fine, timing is perfect!',bt:['spin'],phase:['any'],agg:[30,100]},
+  {text:'FOUR! Driven down the ground, hits the rope!',bt:['any'],phase:['pp'],agg:[0,100]},
+  {text:'FOUR! Glanced off the pads past the keeper!',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'FOUR! Lofted over mid-off, one bounce and over the rope!',bt:['spin'],phase:['mid'],agg:[40,100]},
+  {text:'FOUR! Reverse swept, races through the off side!',bt:['spin'],phase:['mid'],agg:[50,100]},
+  {text:'FOUR! Yorker dug out and driven straight for four!',bt:['pace'],phase:['death'],agg:[30,100]},
+  {text:'FOUR! Short and pulled! Over mid-wicket and to the fence!',bt:['pace'],phase:['death'],agg:[40,100]},
+  {text:'FOUR! Whipped off middle stump through mid-wicket!',bt:['any'],phase:['any'],agg:[30,100]},
+  {text:'FOUR! The short ball plan backfires, pulled to the boundary!',bt:['pace'],phase:['any'],agg:[40,100]},
+  {text:'FOUR! Too full for the yorker plan, driven straight!',bt:['pace'],phase:['death'],agg:[0,100]},
+  {text:'FOUR! Flighted too generously, smashed over mid-off!',bt:['spin'],phase:['any'],agg:[40,100]},
+  {text:'FOUR! Width offered outside off, cut away easily!',bt:['any'],phase:['any'],agg:[0,100]}
+],
+six:[
+  {text:'SIX! Launched into the stands! What a hit!',bt:['any'],phase:['any'],agg:[50,100]},
+  {text:'SIX! Massive! Over long-on, into the second tier!',bt:['any'],phase:['any'],agg:[50,100]},
+  {text:'SIX! Scooped audaciously over fine leg!',bt:['pace'],phase:['death'],agg:[60,100]},
+  {text:'SIX! Smashed straight down the ground, clears the rope!',bt:['any'],phase:['any'],agg:[50,100]},
+  {text:'SIX! What a hit! Goes all the way to the top tier!',bt:['any'],phase:['any'],agg:[60,100]},
+  {text:'SIX! Deposited over cow corner! No chance for the fielder!',bt:['spin'],phase:['any'],agg:[50,100]},
+  {text:'SIX! Pulled flat over mid-wicket, extraordinary power!',bt:['pace'],phase:['any'],agg:[50,100]},
+  {text:'SIX! Swept to maximum! Clean as a whistle!',bt:['spin'],phase:['any'],agg:[40,100]},
+  {text:'SIX! Down the track and lofted over long-off!',bt:['spin'],phase:['mid'],agg:[50,100]},
+  {text:'SIX! Reverse-swept! Incredible shot, over third man!',bt:['spin'],phase:['any'],agg:[60,100]},
+  {text:'SIX! Hooked off a short one, tremendous power!',bt:['pace'],phase:['any'],agg:[50,100]},
+  {text:'SIX! Inside out over extra cover! What placement!',bt:['any'],phase:['any'],agg:[60,100]},
+  {text:'SIX! Free hit hammered over long-on!',bt:['pace'],phase:['any'],agg:[50,100]},
+  {text:'SIX! Walks across and scoops it over fine leg!',bt:['pace'],phase:['death'],agg:[60,100]},
+  {text:'SIX! Upper cut! Over third man, tremendous!',bt:['pace'],phase:['any'],agg:[50,100]},
+  {text:'SIX! Full and straight, whipped over mid-wicket!',bt:['pace'],phase:['death'],agg:[50,100]},
+  {text:'SIX! Short ball plan punished! Hooked over fine leg!',bt:['pace'],phase:['any'],agg:[50,100]},
+  {text:'SIX! Came down the track against the flight plan, deposited over long-on!',bt:['spin'],phase:['any'],agg:[50,100]}
+],
+wicket:[
+  {text:'OUT! Caught at mid-off! Mistimed the drive!',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'OUT! Bowled! Stumps destroyed, what a delivery!',bt:['pace','medium'],phase:['any'],agg:[0,100]},
+  {text:'OUT! Caught behind! Feathered it through to the keeper!',bt:['pace','medium'],phase:['any'],agg:[0,100]},
+  {text:'OUT! LBW! Plumb in front, no doubt about that!',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'OUT! Caught at deep mid-wicket! Didn\'t get the distance!',bt:['any'],phase:['death'],agg:[50,100]},
+  {text:'OUT! Edged and taken at slip! The fielder clings on!',bt:['pace','medium'],phase:['pp'],agg:[0,60]},
+  {text:'OUT! Spectacular catch! Went for the big shot and holed out!',bt:['spin'],phase:['any'],agg:[50,100]},
+  {text:'OUT! Run out by a direct hit! Brilliant fielding!',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'OUT! Bowled through the gate! What a peach of a delivery!',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'OUT! Stumped! Came too far down the pitch!',bt:['spin'],phase:['any'],agg:[40,100]},
+  {text:'OUT! Caught at long-on! Tried to go big, didn\'t connect!',bt:['spin'],phase:['death'],agg:[50,100]},
+  {text:'OUT! Bowled by the yorker! Couldn\'t dig it out!',bt:['pace'],phase:['death'],agg:[0,100]},
+  {text:'OUT! Caught at cover! Lofted straight to the fielder!',bt:['spin'],phase:['mid'],agg:[30,100]},
+  {text:'OUT! Top edge on the pull! Skied it and taken at fine leg!',bt:['pace'],phase:['any'],agg:[40,100]},
+  {text:'OUT! Bouncer does the job! Gloved it to the keeper!',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'OUT! Deceived by the flight! Stumped well outside the crease!',bt:['spin'],phase:['any'],agg:[40,100]},
+  {text:'OUT! Short ball plan pays off! Top edged to fine leg!',bt:['pace'],phase:['any'],agg:[40,100]},
+  {text:'OUT! Yorker plan works! Bowled trying to dig it out!',bt:['pace'],phase:['death'],agg:[0,100]},
+  {text:'OUT! Flight plan pays dividends! Stumped charging down!',bt:['spin'],phase:['any'],agg:[40,100]},
+  {text:'OUT! The outside-off line gets the edge! Caught behind!',bt:['pace','medium'],phase:['any'],agg:[0,70]}
+],
+wide:[
+  {text:'Wide ball, way down the leg side.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Called wide, too far outside off stump.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Wide! Attempted yorker goes down leg.',bt:['pace'],phase:['death'],agg:[0,100]},
+  {text:'Wide! Slower ball slides down leg, called by the umpire.',bt:['pace','medium'],phase:['any'],agg:[0,100]},
+  {text:'Wide called! Drifted too far outside off.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'Wide! Fired too fast and too wide, expensive.',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'Wide! Strays down the leg side, extra run.',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'Wide called! Tries to go around the wicket and misses badly.',bt:['spin'],phase:['mid'],agg:[0,100]}
+],
+noball:[
+  {text:'No ball! Overstepping the crease, free hit coming!',bt:['any'],phase:['any'],agg:[0,100]},
+  {text:'No ball! Foot well over the line, free hit awarded!',bt:['pace'],phase:['any'],agg:[0,100]},
+  {text:'No ball called! Expensive mistake from the bowler.',bt:['any'],phase:['death'],agg:[0,100]},
+  {text:'No ball! Spinner oversteps, free hit for the batsman.',bt:['spin'],phase:['any'],agg:[0,100]},
+  {text:'No ball! The third umpire confirms overstepping. Free hit!',bt:['pace'],phase:['death'],agg:[0,100]},
+  {text:'No ball! That will hurt the bowling side, free hit on offer.',bt:['any'],phase:['any'],agg:[0,100]}
+]
+};
+
 // Default captains
 const DEF_CAPS={CSK:'Ruturaj Gaikwad',DC:'KL Rahul',GT:'Shubman Gill',KKR:'Ajinkya Rahane',LSG:'Rishabh Pant',MI:'Rohit Sharma',PBKS:'Shreyas Iyer',RR:'Yashasvi Jaiswal',RCB:'Virat Kohli',SRH:'Pat Cummins'};
