@@ -475,7 +475,27 @@ let leg=true,rd='';if(out.t==='wide'){leg=false;ms.rn++;sc.r++;bwsc.r++;rd='WD';
       ms.comm.unshift({o:'Over '+(ms.ov),r:'📊',t:'<strong>Over '+(ms.ov)+' | '+bowlName+' | '+planLabel+' | '+ovWkts+'-'+ovRuns+'</strong> '+assess,tp:'oversummary'});}
       // NOW clear
       ms.boundaryCount=0;ms.currentOverBalls=[];
-      var prevPhase=getPhase(ms.ov-1);ms.phaseStats[prevPhase==='pp'?'pp':prevPhase==='mid'?'mid':'death'].o++;}}sc.o=ms.ov;sc.b=ms.obl;bsc.sr=bsc.b>0?+((bsc.r/bsc.b)*100).toFixed(1):0;// Track streaks and per-ball state
+      var prevPhase=getPhase(ms.ov-1);ms.phaseStats[prevPhase==='pp'?'pp':prevPhase==='mid'?'mid':'death'].o++;
+      // Tactical pause triggers (only for user matches)
+      if((ms.bat===G.teamId||ms.bowl===G.teamId)&&!ms.tacticalPause){
+        var _isUBowl=ms.bowl===G.teamId;var _isUBat=ms.bat===G.teamId;
+        // End of powerplay
+        if(ms.ov===6){
+          var _pp=ms.phaseStats.pp;
+          if(_isUBowl){ms.tacticalPause={type:'endPP_bowl',summary:gt(ms.bat).short+' '+_pp.r+'/'+_pp.w+' after powerplay.',options:[{label:'Stump to Stump',desc:'Safe, contain',action:{bowlPlan:'stump'}},{label:'Full & Straight',desc:'Attack the stumps',action:{bowlPlan:'full'}},{label:'Wide Outside Off',desc:'Tempt the edge',action:{bowlPlan:'outside'}}],captainRec:1,captainMsg:'Time to tighten up in the middle overs.'};}
+          else if(_isUBat){ms.tacticalPause={type:'endPP_bat',summary:gt(ms.bat).short+' '+_pp.r+'/'+_pp.w+'. Set middle overs plan.',options:[{label:'Accumulate',desc:'Rotate, protect wickets',action:{phaseApproach:{mid:'accumulate'}}},{label:'Accelerate',desc:'Push the rate',action:{phaseApproach:{mid:'accelerate'}}},{label:'Manual',desc:'Use sliders',action:{phaseApproach:{mid:'default'}}}],captainRec:_pp.w>=2?0:1,captainMsg:_pp.w>=2?'We\'ve lost wickets. Let\'s rebuild.':'Good platform. Keep pushing.'};}
+        }
+        // Entering death overs
+        if(ms.ov===15){
+          if(_isUBowl){ms.tacticalPause={type:'death_bowl',summary:'Death overs. '+gt(ms.bat).short+' '+ms.rn+'/'+ms.wk+'.',options:[{label:'Yorker Length',desc:'Death specialist',action:{bowlPlan:'yorker'}},{label:'Short & Hostile',desc:'Bouncers',action:{bowlPlan:'short'}},{label:'Keep Current',desc:'Stay with current plan',action:{}}],captainRec:0,captainMsg:'Yorkers at the death. Trust the plan.'};}
+          else if(_isUBat){ms.tacticalPause={type:'death_bat',summary:'Death overs. Need to accelerate.',options:[{label:'All Out Attack',desc:'Swing hard',action:{phaseApproach:{death:'allout'}}},{label:'Controlled',desc:'Pick your balls',action:{phaseApproach:{death:'controlled'}}},{label:'Manual',desc:'Use sliders',action:{phaseApproach:{death:'default'}}}],captainRec:ms.wk>=6?1:0,captainMsg:ms.wk>=6?'Wickets in hand is key.':'Time to go big!'};}
+        }
+        // After expensive over (18+ runs)
+        if(_isUBowl&&ms.overSummary&&ms.overSummary.runs>=18){ms.tacticalPause={type:'expensive',summary:'That over went for '+ms.overSummary.runs+'! Change approach?',options:[{label:'Change Plan',desc:'Try something different',action:{bowlPlan:ms.bowlPlan==='stump'?'full':'stump'}},{label:'Stay Course',desc:'Back the current plan',action:{}}],captainRec:0,captainMsg:'Need to change something here.'};}
+        // Partnership hurting (50+)
+        if(_isUBowl&&ms.pship&&ms.pship.r>=50&&!ms.pausedForPartnership){ms.pausedForPartnership=true;ms.tacticalPause={type:'partnership',summary:'Partnership worth '+ms.pship.r+'. Need a breakthrough.',options:[{label:'Change Bowler',desc:'Fresh approach',action:{}},{label:'Short Ball Plan',desc:'Test the hook',action:{bowlPlan:'short'}},{label:'Try Spin',desc:'Flight and turn',action:{bowlPlan:'flight'}}],captainRec:0,captainMsg:'This partnership is hurting us. Mix it up.'};}
+      }
+      }}sc.o=ms.ov;sc.b=ms.obl;bsc.sr=bsc.b>0?+((bsc.r/bsc.b)*100).toFixed(1):0;// Track streaks and per-ball state
 ms.totalBalls++;if(ms.collapseTimer>0)ms.collapseTimer--;
 // Captain suggestion
 if((ms.bat===G.teamId||ms.bowl===G.teamId)&&!ms.captainSuggestion){
