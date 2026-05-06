@@ -1,0 +1,336 @@
+# Cricket Director — QA Bug Report
+
+Total violations: **502** (P0: 0 · P1: 0 · P2: 502 · P3: 0)
+
+## P2 — 502
+
+- **21×** balance: #st innings total # outside reasonable [#,#]
+  - sample: team `MI` · fix `#31` · seed `1337642185`
+  - msg: 1st innings total 95 outside reasonable [100,250]
+- **15×** balance: CSK top-order Ruturaj Gaikwad SR # (b=#, r=#)
+  - sample: team `MI` · fix `#9` · seed `1425764270`
+  - msg: CSK top-order Ruturaj Gaikwad SR 27.3 (b=11, r=3)
+- **15×** balance: RR top-order Dhruv Jurel SR # (b=#, r=#)
+  - sample: team `MI` · fix `#12` · seed `1522490184`
+  - msg: RR top-order Dhruv Jurel SR 77.8 (b=9, r=7)
+- **15×** balance: KKR top-order Finn Allen SR # (b=#, r=#)
+  - sample: team `MI` · fix `#36` · seed `1387975042`
+  - msg: KKR top-order Finn Allen SR 70.0 (b=30, r=21)
+- **15×** balance: DC top-order Ben Duckett SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#30` · seed `2451729712`
+  - msg: DC top-order Ben Duckett SR 84.1 (b=44, r=37)
+- **14×** balance: LSG top-order Mitchell Marsh SR # (b=#, r=#)
+  - sample: team `MI` · fix `#52` · seed `3536392844`
+  - msg: LSG top-order Mitchell Marsh SR 53.3 (b=15, r=8)
+- **13×** balance: MI top-order Rohit Sharma SR # (b=#, r=#)
+  - sample: team `MI` · fix `#43` · seed `3418802416`
+  - msg: MI top-order Rohit Sharma SR 50.0 (b=6, r=3)
+- **13×** balance: LSG top-order Rishabh Pant SR # (b=#, r=#)
+  - sample: team `MI` · fix `#47` · seed `3485912892`
+  - msg: LSG top-order Rishabh Pant SR 83.3 (b=6, r=5)
+- **12×** balance: CSK top-order Ayush Mhatre SR # (b=#, r=#)
+  - sample: team `MI` · fix `#9` · seed `1425764270`
+  - msg: CSK top-order Ayush Mhatre SR 227.3 (b=11, r=25)
+- **12×** balance: DC top-order Pathum Nissanka SR # (b=#, r=#)
+  - sample: team `MI` · fix `#22` · seed `3401039059`
+  - msg: DC top-order Pathum Nissanka SR 66.7 (b=6, r=4)
+- **12×** balance: GT top-order Sai Sudharsan SR # (b=#, r=#)
+  - sample: team `MI` · fix `#29` · seed `3518482392`
+  - msg: GT top-order Sai Sudharsan SR 212.2 (b=41, r=87)
+- **12×** balance: MI top-order Will Jacks SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#1` · seed `387504387`
+  - msg: MI top-order Will Jacks SR 227.3 (b=11, r=25)
+- **12×** balance: RR top-order Vaibhav Suryavanshi SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#50` · seed `505923266`
+  - msg: RR top-order Vaibhav Suryavanshi SR 78.6 (b=14, r=11)
+- **11×** balance: MI top-order Quinton de Kock SR # (b=#, r=#)
+  - sample: team `MI` · fix `#15` · seed `1606378279`
+  - msg: MI top-order Quinton de Kock SR 75.0 (b=12, r=9)
+- **11×** balance: RCB top-order Virat Kohli SR # (b=#, r=#)
+  - sample: team `MI` · fix `#20` · seed `1388269232`
+  - msg: RCB top-order Virat Kohli SR 271.4 (b=7, r=19)
+- **11×** balance: RCB top-order Rajat Patidar SR # (b=#, r=#)
+  - sample: team `MI` · fix `#27` · seed `3484927154`
+  - msg: RCB top-order Rajat Patidar SR 250.0 (b=14, r=35)
+- **11×** balance: RCB top-order Phil Salt SR # (b=#, r=#)
+  - sample: team `MI` · fix `#50` · seed `3603356225`
+  - msg: RCB top-order Phil Salt SR 212.5 (b=16, r=34)
+- **11×** balance: PBKS top-order Prabhsimran Singh SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#14` · seed `203087481`
+  - msg: PBKS top-order Prabhsimran Singh SR 83.3 (b=12, r=10)
+- **11×** balance: CSK top-order Sanju Samson SR # (b=#, r=#)
+  - sample: team `DC` · fix `#11` · seed `3344277672`
+  - msg: CSK top-order Sanju Samson SR 73.3 (b=15, r=11)
+- **10×** balance: SRH top-order R Smaran SR # (b=#, r=#)
+  - sample: team `MI` · fix `#13` · seed `1572823041`
+  - msg: SRH top-order R Smaran SR 56.3 (b=16, r=9)
+- **10×** balance: PBKS top-order Shreyas Iyer SR # (b=#, r=#)
+  - sample: team `MI` · fix `#26` · seed `3468149535`
+  - msg: PBKS top-order Shreyas Iyer SR 84.6 (b=13, r=11)
+- **10×** balance: LSG top-order Aiden Markram SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#12` · seed `169532243`
+  - msg: LSG top-order Aiden Markram SR 16.7 (b=6, r=1)
+- **9×** balance: PBKS top-order Harnoor Singh SR # (b=#, r=#)
+  - sample: team `MI` · fix `#19` · seed `1405046851`
+  - msg: PBKS top-order Harnoor Singh SR 87.5 (b=8, r=7)
+- **9×** balance: SRH top-order Heinrich Klaasen SR # (b=#, r=#)
+  - sample: team `MI` · fix `#34` · seed `1287309328`
+  - msg: SRH top-order Heinrich Klaasen SR 228.6 (b=7, r=16)
+- **9×** balance: RR top-order Yashasvi Jaiswal SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#4` · seed `404282006`
+  - msg: RR top-order Yashasvi Jaiswal SR 230.0 (b=10, r=23)
+- **9×** balance: GT top-order Jos Buttler SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#21` · seed `2602728283`
+  - msg: GT top-order Jos Buttler SR 208.3 (b=12, r=25)
+- **9×** balance: LSG top-order Ayush Badoni SR # (b=#, r=#)
+  - sample: team `DC` · fix `#61` · seed `3513186695`
+  - msg: LSG top-order Ayush Badoni SR 216.7 (b=12, r=26)
+- **8×** balance: SRH top-order Aniket Verma SR # (b=#, r=#)
+  - sample: team `MI` · fix `#8` · seed `1341876175`
+  - msg: SRH top-order Aniket Verma SR 87.0 (b=54, r=47)
+- **8×** balance: DC top-order Karun Nair SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#19` · seed `286975576`
+  - msg: DC top-order Karun Nair SR 75.0 (b=8, r=6)
+- **8×** balance: DC top-order KL Rahul SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#22` · seed `2585950664`
+  - msg: DC top-order KL Rahul SR 60.0 (b=20, r=12)
+- **7×** balance: RCB top-order Devdutt Padikkal SR # (b=#, r=#)
+  - sample: team `MI` · fix `#57` · seed `3519615225`
+  - msg: RCB top-order Devdutt Padikkal SR 75.0 (b=8, r=6)
+- **7×** balance: #st innings wickets # unusual
+  - sample: team `MI` · fix `#63` · seed `1673635850`
+  - msg: 1st innings wickets 0 unusual
+- **7×** balance: RR top-order Riyan Parag SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#4` · seed `404282006`
+  - msg: RR top-order Riyan Parag SR 235.0 (b=20, r=47)
+- **7×** balance: GT top-order Shubman Gill SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#21` · seed `2602728283`
+  - msg: GT top-order Shubman Gill SR 290.0 (b=10, r=29)
+- **7×** balance: PBKS top-order Marcus Stoinis SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#51` · seed `2703541092`
+  - msg: PBKS top-order Marcus Stoinis SR 203.0 (b=33, r=67)
+- **7×** balance: KKR top-order Sunil Narine SR # (b=#, r=#)
+  - sample: team `DC` · fix `#28` · seed `1046288322`
+  - msg: KKR top-order Sunil Narine SR 85.7 (b=7, r=6)
+- **6×** balance: KKR top-order Ajinkya Rahane SR # (b=#, r=#)
+  - sample: team `MI` · fix `#59` · seed `3687391415`
+  - msg: KKR top-order Ajinkya Rahane SR 16.7 (b=6, r=1)
+- **6×** balance: SRH top-order Ishan Kishan SR # (b=#, r=#)
+  - sample: team `MI` · fix `#65` · seed `1572970136`
+  - msg: SRH top-order Ishan Kishan SR 63.2 (b=19, r=12)
+- **6×** balance: KKR top-order Manish Pandey SR # (b=#, r=#)
+  - sample: team `DC` · fix `#4` · seed `535095470`
+  - msg: KKR top-order Manish Pandey SR 85.7 (b=7, r=6)
+- **5×** balance: KKR top-order Rahul Tripathi SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#10` · seed `504947720`
+  - msg: KKR top-order Rahul Tripathi SR 57.1 (b=7, r=4)
+- **5×** balance: MI top-order Suryakumar Yadav SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#33` · seed `2468360236`
+  - msg: MI top-order Suryakumar Yadav SR 242.9 (b=7, r=17)
+- **5×** balance: PBKS top-order Priyansh Arya SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#51` · seed `2703541092`
+  - msg: PBKS top-order Priyansh Arya SR 16.7 (b=6, r=1)
+- **5×** balance: LSG top-order Abdul Samad SR # (b=#, r=#)
+  - sample: team `DC` · fix `#66` · seed `3429298600`
+  - msg: LSG top-order Abdul Samad SR 89.5 (b=19, r=17)
+- **4×** balance: CSK top-order Matthew Short SR # (b=#, r=#)
+  - sample: team `DC` · fix `#11` · seed `3344277672`
+  - msg: CSK top-order Matthew Short SR 85.7 (b=7, r=6)
+- **3×** balance: DC top-order David Miller SR # (b=#, r=#)
+  - sample: team `RR` · fix `#7` · seed `3603854434`
+  - msg: DC top-order David Miller SR 44.4 (b=9, r=4)
+- **2×** balance: GT top-order Washington Sundar SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#32` · seed `2518693093`
+  - msg: GT top-order Washington Sundar SR 230.0 (b=10, r=23)
+- **2×** balance: MI top-order Tilak Varma SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#33` · seed `2468360236`
+  - msg: MI top-order Tilak Varma SR 62.5 (b=8, r=5)
+- **2×** balance: SRH top-order Kamindu Mendis SR # (b=#, r=#)
+  - sample: team `GT` · fix `#14` · seed `3347858599`
+  - msg: SRH top-order Kamindu Mendis SR 242.9 (b=7, r=17)
+- **2×** balance: GT top-order Rahul Tewatia SR # (b=#, r=#)
+  - sample: team `PBKS` · fix `#3` · seed `1628058902`
+  - msg: GT top-order Rahul Tewatia SR 216.7 (b=12, r=26)
+- **1×** balance: MI bowler Brydon Carse econ # extreme (b=#, r=#)
+  - sample: team `MI` · fix `#3` · seed `1257988080`
+  - msg: MI bowler Brydon Carse econ 18.86 extreme (b=21, r=66)
+- **1×** balance: RCB bowler Anrich Nortje econ # extreme (b=#, r=#)
+  - sample: team `MI` · fix `#4` · seed `1274765699`
+  - msg: RCB bowler Anrich Nortje econ 17.50 extreme (b=24, r=70)
+- **1×** balance: KKR bowler Kuldeep Yadav econ # extreme (b=#, r=#)
+  - sample: team `MI` · fix `#36` · seed `1387975042`
+  - msg: KKR bowler Kuldeep Yadav econ 2.45 extreme (b=22, r=9)
+- **1×** balance: RR bowler Krunal Pandya econ # extreme (b=#, r=#)
+  - sample: team `MI` · fix `#57` · seed `3519615225`
+  - msg: RR bowler Krunal Pandya econ 16.50 extreme (b=24, r=66)
+- **1×** balance: MI top-order Mitchell Santner SR # (b=#, r=#)
+  - sample: team `MI` · fix `#61` · seed `1640080612`
+  - msg: MI top-order Mitchell Santner SR 50.0 (b=6, r=3)
+- **1×** balance: PBKS top-order Azmatullah Omarzai SR # (b=#, r=#)
+  - sample: team `MI` · fix `#69` · seed `1505859660`
+  - msg: PBKS top-order Azmatullah Omarzai SR 73.7 (b=19, r=14)
+- **1×** balance: MI bowler Ramandeep Singh econ # extreme (b=#, r=#)
+  - sample: team `CSK` · fix `#1` · seed `387504387`
+  - msg: MI bowler Ramandeep Singh econ 16.75 extreme (b=24, r=67)
+- **1×** balance: CSK bowler Brydon Carse econ # extreme (b=#, r=#)
+  - sample: team `CSK` · fix `#2` · seed `370726768`
+  - msg: CSK bowler Brydon Carse econ 18.33 extreme (b=18, r=55)
+- **1×** balance: PBKS bowler Avesh Khan econ # extreme (b=#, r=#)
+  - sample: team `CSK` · fix `#13` · seed `186309862`
+  - msg: PBKS bowler Avesh Khan econ 2.57 extreme (b=21, r=9)
+- **1×** balance: CSK bowler Romario Shepherd econ # extreme (b=#, r=#)
+  - sample: team `CSK` · fix `#18` · seed `270197957`
+  - msg: CSK bowler Romario Shepherd econ 2.75 extreme (b=24, r=11)
+- **1×** balance: GT top-order Shahrukh Khan SR # (b=#, r=#)
+  - sample: team `CSK` · fix `#21` · seed `2602728283`
+  - msg: GT top-order Shahrukh Khan SR 64.7 (b=17, r=11)
+- **1×** balance: LSG bowler Jason Holder econ # extreme (b=#, r=#)
+  - sample: team `DC` · fix `#24` · seed `979177846`
+  - msg: LSG bowler Jason Holder econ 2.75 extreme (b=24, r=11)
+- **1×** balance: KKR bowler Sam Curran econ # extreme (b=#, r=#)
+  - sample: team `DC` · fix `#26` · seed `1012733084`
+  - msg: KKR bowler Sam Curran econ 17.00 extreme (b=24, r=68)
+- **1×** balance: SRH bowler Wanindu Hasaranga econ # extreme (b=#, r=#)
+  - sample: team `DC` · fix `#51` · seed `1063213036`
+  - msg: SRH bowler Wanindu Hasaranga econ 16.67 extreme (b=18, r=50)
+- **1×** balance: SRH bowler Sandeep Sharma econ # extreme (b=#, r=#)
+  - sample: team `DC` · fix `#52` · seed `1079990655`
+  - msg: SRH bowler Sandeep Sharma econ 16.33 extreme (b=18, r=49)
+- **1×** balance: LSG bowler Sunil Narine econ # extreme (b=#, r=#)
+  - sample: team `DC` · fix `#62` · seed `3496409076`
+  - msg: LSG bowler Sunil Narine econ 2.50 extreme (b=24, r=10)
+- **1×** balance: KKR top-order Cameron Green SR # (b=#, r=#)
+  - sample: team `GT` · fix `#2` · seed `2095967534`
+  - msg: KKR top-order Cameron Green SR 233.3 (b=9, r=21)
+- **1×** balance: RCB bowler Deepak Chahar econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#7` · seed `2146300391`
+  - msg: RCB bowler Deepak Chahar econ 16.75 extreme (b=24, r=67)
+- **1×** balance: LSG bowler Mohammed Siraj econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#8` · seed `2129522772`
+  - msg: LSG bowler Mohammed Siraj econ 2.33 extreme (b=18, r=7)
+- **1×** balance: PBKS bowler Mitchell Starc econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#17` · seed `3263970504`
+  - msg: PBKS bowler Mitchell Starc econ 17.00 extreme (b=24, r=68)
+- **1×** balance: RCB top-order Tim David SR # (b=#, r=#)
+  - sample: team `GT` · fix `#22` · seed `3247045790`
+  - msg: RCB top-order Tim David SR 71.4 (b=7, r=5)
+- **1×** balance: MI bowler Marco Jansen econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#26` · seed `3314156266`
+  - msg: MI bowler Marco Jansen econ 16.75 extreme (b=24, r=67)
+- **1×** balance: LSG bowler Kuldeep Yadav econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#42` · seed `3315142004`
+  - msg: LSG bowler Kuldeep Yadav econ 16.67 extreme (b=18, r=50)
+- **1×** balance: RR bowler Anshul Kamboj econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#45` · seed `3264809147`
+  - msg: RR bowler Anshul Kamboj econ 2.00 extreme (b=18, r=6)
+- **1×** balance: LSG bowler Varun Chakravarthy econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#57` · seed `1117126820`
+  - msg: LSG bowler Varun Chakravarthy econ 2.25 extreme (b=24, r=9)
+- **1×** balance: SRH bowler Aman Khan econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#60` · seed `966128249`
+  - msg: SRH bowler Aman Khan econ 18.67 extreme (b=18, r=56)
+- **1×** balance: DC bowler Mohammed Siraj econ # extreme (b=#, r=#)
+  - sample: team `GT` · fix `#69` · seed `1116979725`
+  - msg: DC bowler Mohammed Siraj econ 16.33 extreme (b=18, r=49)
+- **1×** balance: DC bowler Nathan Ellis econ # extreme (b=#, r=#)
+  - sample: team `KKR` · fix `#20` · seed `1773150048`
+  - msg: DC bowler Nathan Ellis econ 16.50 extreme (b=24, r=66)
+- **1×** balance: DC bowler Wanindu Hasaranga econ # extreme (b=#, r=#)
+  - sample: team `KKR` · fix `#42` · seed `3854016089`
+  - msg: DC bowler Wanindu Hasaranga econ 2.75 extreme (b=24, r=11)
+- **1×** balance: LSG bowler Jasprit Bumrah econ # extreme (b=#, r=#)
+  - sample: team `LSG` · fix `#3` · seed `14023678`
+  - msg: LSG bowler Jasprit Bumrah econ 2.50 extreme (b=24, r=10)
+- **1×** balance: RCB bowler Kamindu Mendis econ # extreme (b=#, r=#)
+  - sample: team `LSG` · fix `#8` · seed `97911773`
+  - msg: RCB bowler Kamindu Mendis econ 16.50 extreme (b=24, r=66)
+- **1×** balance: GT bowler Shahbaz Ahmed econ # extreme (b=#, r=#)
+  - sample: team `LSG` · fix `#26` · seed `467361937`
+  - msg: GT bowler Shahbaz Ahmed econ 2.00 extreme (b=18, r=6)
+- **1×** balance: PBKS bowler Anshul Kamboj econ # extreme (b=#, r=#)
+  - sample: team `LSG` · fix `#33` · seed `2262714265`
+  - msg: PBKS bowler Anshul Kamboj econ 16.36 extreme (b=22, r=60)
+- **1×** balance: MI bowler Azmatullah Omarzai econ # extreme (b=#, r=#)
+  - sample: team `PBKS` · fix `#32` · seed `3994284360`
+  - msg: MI bowler Azmatullah Omarzai econ 18.00 extreme (b=18, r=54)
+- **1×** balance: GT bowler Arshdeep Singh econ # extreme (b=#, r=#)
+  - sample: team `PBKS` · fix `#37` · seed `4111727693`
+  - msg: GT bowler Arshdeep Singh econ 17.33 extreme (b=18, r=52)
+- **1×** balance: KKR bowler Bhuvneshwar Kumar econ # extreme (b=#, r=#)
+  - sample: team `PBKS` · fix `#50` · seed `3994431455`
+  - msg: KKR bowler Bhuvneshwar Kumar econ 17.75 extreme (b=24, r=71)
+- **1×** balance: MI bowler Cameron Green econ # extreme (b=#, r=#)
+  - sample: team `PBKS` · fix `#57` · seed `1964589819`
+  - msg: MI bowler Cameron Green econ 2.00 extreme (b=18, r=6)
+- **1×** balance: GT top-order Mohammed Siraj SR # (b=#, r=#)
+  - sample: team `PBKS` · fix `#58` · seed `1947812200`
+  - msg: GT top-order Mohammed Siraj SR 42.9 (b=7, r=3)
+- **1×** balance: PBKS bowler Riyan Parag econ # extreme (b=#, r=#)
+  - sample: team `PBKS` · fix `#61` · seed `1629184534`
+  - msg: PBKS bowler Riyan Parag econ 16.67 extreme (b=18, r=50)
+- **1×** balance: RR bowler Washington Sundar econ # extreme (b=#, r=#)
+  - sample: team `RR` · fix `#1` · seed `3503188720`
+  - msg: RR bowler Washington Sundar econ 16.09 extreme (b=22, r=59)
+- **1×** balance: DC top-order Ashutosh Sharma SR # (b=#, r=#)
+  - sample: team `RR` · fix `#7` · seed `3603854434`
+  - msg: DC top-order Ashutosh Sharma SR 72.7 (b=11, r=8)
+- **1×** balance: RR top-order Shimron Hetmyer SR # (b=#, r=#)
+  - sample: team `RR` · fix `#9` · seed `3637409672`
+  - msg: RR top-order Shimron Hetmyer SR 230.4 (b=23, r=53)
+- **1×** balance: CSK bowler Shardul Thakur econ # extreme (b=#, r=#)
+  - sample: team `RR` · fix `#12` · seed `4193590326`
+  - msg: CSK bowler Shardul Thakur econ 16.25 extreme (b=24, r=65)
+- **1×** balance: RCB bowler Matthew Short econ # extreme (b=#, r=#)
+  - sample: team `RR` · fix `#34` · seed `133803886`
+  - msg: RCB bowler Matthew Short econ 17.75 extreme (b=24, r=71)
+- **1×** balance: DC bowler Mitchell Marsh econ # extreme (b=#, r=#)
+  - sample: team `RR` · fix `#43` · seed `251394314`
+  - msg: DC bowler Mitchell Marsh econ 2.67 extreme (b=18, r=8)
+- **1×** balance: SRH top-order Salil Arora SR # (b=#, r=#)
+  - sample: team `RR` · fix `#53` · seed `2432631879`
+  - msg: SRH top-order Salil Arora SR 52.9 (b=17, r=9)
+- **1×** balance: PBKS top-order Marco Jansen SR # (b=#, r=#)
+  - sample: team `RR` · fix `#63` · seed `1996560880`
+  - msg: PBKS top-order Marco Jansen SR 16.7 (b=6, r=1)
+- **1×** balance: GT bowler Lockie Ferguson econ # extreme (b=#, r=#)
+  - sample: team `RCB` · fix `#7` · seed `1626349821`
+  - msg: GT bowler Lockie Ferguson econ 19.67 extreme (b=18, r=59)
+- **1×** balance: MI bowler Matthew Short econ # extreme (b=#, r=#)
+  - sample: team `RCB` · fix `#8` · seed `1609572202`
+  - msg: MI bowler Matthew Short econ 16.75 extreme (b=24, r=67)
+- **1×** balance: SRH top-order Liam Livingstone SR # (b=#, r=#)
+  - sample: team `RCB` · fix `#10` · seed `1374685536`
+  - msg: SRH top-order Liam Livingstone SR 75.0 (b=12, r=9)
+- **1×** balance: GT bowler Mayank Yadav econ # extreme (b=#, r=#)
+  - sample: team `RCB` · fix `#43` · seed `1493110655`
+  - msg: GT bowler Mayank Yadav econ 18.67 extreme (b=18, r=56)
+- **1×** balance: PBKS top-order Nehal Wadhera SR # (b=#, r=#)
+  - sample: team `SRH` · fix `#17` · seed `4090330706`
+  - msg: PBKS top-order Nehal Wadhera SR 85.2 (b=27, r=23)
+- **1×** balance: RCB bowler Lockie Ferguson econ # extreme (b=#, r=#)
+  - sample: team `SRH` · fix `#30` · seed `1993672784`
+  - msg: RCB bowler Lockie Ferguson econ 16.67 extreme (b=18, r=50)
+- **1×** balance: RCB top-order Venkatesh Iyer SR # (b=#, r=#)
+  - sample: team `SRH` · fix `#37` · seed `4090624896`
+  - msg: RCB top-order Venkatesh Iyer SR 240.0 (b=15, r=36)
+- **1×** balance: KKR bowler Kamindu Mendis econ # extreme (b=#, r=#)
+  - sample: team `SRH` · fix `#39` · seed `30544266`
+  - msg: KKR bowler Kamindu Mendis econ 16.75 extreme (b=24, r=67)
+- **1×** balance: RCB bowler Nathan Ellis econ # extreme (b=#, r=#)
+  - sample: team `SRH` · fix `#44` · seed `2295964116`
+  - msg: RCB bowler Nathan Ellis econ 16.25 extreme (b=24, r=65)
+- **1×** balance: LSG top-order Shahbaz Ahmed SR # (b=#, r=#)
+  - sample: team `SRH` · fix `#48` · seed `2228853640`
+  - msg: LSG top-order Shahbaz Ahmed SR 233.3 (b=9, r=21)
+- **1×** balance: PBKS bowler Sandeep Sharma econ # extreme (b=#, r=#)
+  - sample: team `SRH` · fix `#53` · seed `2279039402`
+  - msg: PBKS bowler Sandeep Sharma econ 2.75 extreme (b=24, r=11)
+- **1×** balance: SRH bowler Hardik Pandya econ # extreme (b=#, r=#)
+  - sample: team `SRH` · fix `#62` · seed `4141796396`
+  - msg: SRH bowler Hardik Pandya econ 16.50 extreme (b=24, r=66)
+- **1×** balance: CSK bowler Liam Livingstone econ # extreme (b=#, r=#)
+  - sample: team `SRH` · fix `#63` · seed `4192129253`
+  - msg: CSK bowler Liam Livingstone econ 18.32 extreme (b=19, r=58)
+- **1×** balance: DC bowler Harshit Rana econ # extreme (b=#, r=#)
+  - sample: team `SRH` · fix `#66` · seed `4074685920`
+  - msg: DC bowler Harshit Rana econ 18.50 extreme (b=24, r=74)

@@ -1,0 +1,181 @@
+/* ============================================================
+   Cricket Director — Design Tokens
+   Source of truth: design_handoff_cricket_director/tokens.css +
+   additional tokens & keyframes harvested from the four prototype
+   HTMLs (design-system, landing, match, match-day).
+
+   Load this file FIRST in index.html, before any other stylesheet.
+   New screens read only from these tokens — no hard-coded values.
+   ============================================================ */
+
+/* ---------- Self-hosted variable fonts ---------- */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/InterVariable.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/JetBrainsMono-Variable.woff2') format('woff2-variations');
+}
+
+:root {
+  /* ---------- Surface ---------- */
+  --bg-0: #06080A;   /* deepest, page-under */
+  --bg-1: #0A0D10;   /* page background */
+  --bg-2: #12161B;   /* card background */
+  --bg-3: #1A1F26;   /* raised / control */
+  --bg-4: #232932;   /* hover / pressed */
+
+  /* ---------- Borders ---------- */
+  --line-1: #1E242C; /* hairline (default) */
+  --line-2: #2A323C; /* card edge */
+  --line-3: #3A4452; /* control border */
+
+  /* ---------- Foreground ---------- */
+  --fg-1: #F2F4F7;   /* primary text */
+  --fg-2: #C9D0D9;   /* body */
+  --fg-3: #8A95A3;   /* secondary */
+  --fg-4: #5A6573;   /* tertiary, axis labels */
+  --fg-5: #3E4753;   /* disabled */
+
+  /* ---------- Signal ---------- */
+  --accent: #3DDC84;       /* live, active, "good", six */
+  --accent-dim: #2BA967;
+  --accent-fg: #06140C;    /* text on accent */
+  --accent-bg: rgba(61,220,132,0.12);
+
+  --red: #F0556E;          /* wicket, danger */
+  --red-bg: rgba(240,85,110,0.12);
+
+  --amber: #F0B65A;        /* pressure (RRR > CRR) */
+  --amber-bg: rgba(240,182,90,0.12);
+
+  --blue: #5AA9F0;         /* boundary 4, info */
+  --blue-bg: rgba(90,169,240,0.12);
+
+  /* Ball glyph semantic colors (mirror design-system.html) */
+  --dot:    var(--fg-4);
+  --run:    var(--fg-1);
+  --four:   var(--blue);
+  --six:    var(--accent);
+  --wicket: var(--red);
+
+  /* ---------- Type ---------- */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Menlo', monospace;
+
+  /* Type scale */
+  --fs-micro:   10px;   /* labels, micro caps */
+  --fs-xs:      11px;   /* nav, micro */
+  --fs-sm:      12px;
+  --fs-base:    14px;   /* body */
+  --fs-md:      15px;
+  --fs-lg:      18px;   /* card titles */
+  --fs-xl:      24px;
+  --fs-2xl:     30px;   /* live score */
+  --fs-3xl:     40px;   /* section heads */
+  --fs-display: 96px;   /* hero */
+
+  /* Letter-spacing presets */
+  --ls-tight:  -0.02em;  /* hero, big numbers */
+  --ls-snug:   -0.01em;
+  --ls-wide:    0.04em;
+  --ls-wider:   0.1em;   /* uppercase labels */
+  --ls-widest:  0.12em;  /* micro caps */
+
+  /* ---------- Spacing (2-based) ----------
+     Both --sp-N (canonical) and --s-N (legacy alias used by
+     design-system.html) point at the same values. */
+  --sp-1:  2px;   --s-0: 2px;
+  --sp-2:  4px;   --s-1: 4px;
+  --sp-3:  8px;   --s-2: 8px;
+  --sp-4:  12px;  --s-3: 12px;
+  --sp-5:  16px;  --s-4: 16px;
+  --sp-6:  24px;  --s-5: 24px;
+  --sp-7:  32px;  --s-6: 32px;
+  --sp-8:  48px;  --s-7: 48px;
+  --sp-9:  64px;  --s-8: 64px;
+  --sp-10: 96px;
+
+  /* ---------- Radius ---------- */
+  --r-0: 0px;
+  --r-1: 2px;     /* default — most chrome */
+  --r-2: 4px;     /* cards, crests */
+  --r-3: 8px;     /* large cards on landing */
+  --r-pill: 999px;
+
+  /* ---------- Elevation ---------- */
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-2: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-3: 0 40px 80px -20px rgba(0,0,0,0.6);
+
+  /* ---------- Motion ---------- */
+  --dur-fast: 100ms;
+  --dur-base: 200ms;
+  --dur-slow: 400ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ============================================================
+   Base conventions — only applied to elements that opt in via
+   class or via the new screens (legacy chrome unaffected).
+   ============================================================ */
+
+/* Numeric values — every score/over/percentage uses .num */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-tight);
+}
+
+/* All-caps micro labels — "REQUIRED RR", "OVER 14", etc. */
+.micro {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: var(--ls-widest);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+/* ============================================================
+   Keyframes shared across screens
+   Names match the prototype HTMLs verbatim so handoff classes
+   that reference e.g. `animation: ballIn ...` still work.
+   ============================================================ */
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+@keyframes ballIn {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes slideIn {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes flash {
+  0%   { background: rgba(61,220,132,0.25); }
+  100% { background: transparent; }
+}
+@keyframes flashWkt {
+  0%   { background: rgba(240,85,110,0.25); }
+  100% { background: transparent; }
+}
+/* DRS scanning state — used by 3-tile reveal in match-day */
+@keyframes scan {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}

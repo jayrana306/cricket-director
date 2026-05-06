@@ -1,0 +1,6 @@
+# Superpowers plugin state — local working notes, not source
+.superpowers/
+
+# OS
+.DS_Store
+Thumbs.db

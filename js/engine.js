@@ -150,7 +150,53 @@ function initGame(name,tid){
   TEAMS.forEach(t=>{var cn=DEF_CAPS[t.id];var cp=G.players[t.id].find(p=>p.name===cn);G.captains[t.id]=cp?cp.id:G.playingXI[t.id][0];});
   G.schedule=genSchedule();G.matchDay=0;G.season='league';G.champion=null;G.playoffMatches=[];G.matchState=null;save();G.screen='dashboard';render();showToast('Welcome '+name+'! Season started!');
 }
-function genSchedule(){const tids=TEAMS.map(t=>t.id);const all=[];for(let i=0;i<tids.length;i++)for(let j=i+1;j<tids.length;j++){all.push([tids[i],tids[j]]);all.push([tids[j],tids[i]]);}var hc={},ac={};tids.forEach(function(t){hc[t]=0;ac[t]=0;});for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}var picked=[];all.forEach(function(p){if(hc[p[0]]<7&&ac[p[1]]<7){picked.push(p);hc[p[0]]++;ac[p[1]]++;}});return picked.map((p,i)=>({id:i,h:p[0],a:p[1],res:null,done:false}));}
+// Real IPL format: 70 league matches, every team plays exactly 14 (7H + 7A).
+// Within each group: round-robin home+away = 8 matches per team.
+// Cross-group rival (paired by index): home+away = 2 matches.
+// Cross-group non-rivals: 1 match each = 4 matches. Home is balanced
+// using a deterministic ((j-i) mod 5) rule so each team has exactly 2
+// home + 2 away among these.
+function genSchedule(){
+  if (typeof IPL_GROUPS === 'undefined') {
+    // Fallback to legacy greedy generator if groups aren't defined
+    var tids=TEAMS.map(function(t){return t.id;});var all=[];
+    for(var i=0;i<tids.length;i++)for(var j=i+1;j<tids.length;j++){all.push([tids[i],tids[j]]);all.push([tids[j],tids[i]]);}
+    for(var k=all.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1));var t=all[k];all[k]=all[r];all[r]=t;}
+    return all.map(function(p,i){return{id:i,h:p[0],a:p[1],res:null,done:false};});
+  }
+  var A = IPL_GROUPS.A, B = IPL_GROUPS.B;
+  var matches = [];
+  // Within each group: round-robin home + away.
+  [A, B].forEach(function(grp){
+    for (var i = 0; i < grp.length; i++) {
+      for (var j = i + 1; j < grp.length; j++) {
+        matches.push([grp[i], grp[j]]);
+        matches.push([grp[j], grp[i]]);
+      }
+    }
+  });
+  // Cross-group rivals: A[i] ↔ B[i] home+away.
+  for (var i = 0; i < A.length; i++) {
+    matches.push([A[i], B[i]]);
+    matches.push([B[i], A[i]]);
+  }
+  // Cross-group non-rivals: 1 match each, home balanced via (j-i) mod 5.
+  // Each A-team gets exactly 2 home + 2 away among its 4 non-rival pairs.
+  for (var i = 0; i < A.length; i++) {
+    for (var j = 0; j < B.length; j++) {
+      if (i === j) continue;
+      var diff = (j - i + 5) % 5;
+      if (diff === 1 || diff === 2) matches.push([A[i], B[j]]);
+      else                          matches.push([B[j], A[i]]);
+    }
+  }
+  // Shuffle the order so the season feels mixed.
+  for (var k = matches.length - 1; k > 0; k--) {
+    var r = Math.floor(Math.random() * (k + 1));
+    var tmp = matches[k]; matches[k] = matches[r]; matches[r] = tmp;
+  }
+  return matches.map(function(p, idx){ return { id: idx, h: p[0], a: p[1], res: null, done: false }; });
+}
 // Form system: returns -10 to +10 bonus based on recent performances
 
 // Form & Captain
@@ -206,13 +252,52 @@ function simBall(bat,bowl,agg=50,phase='mid'){
     else if(ms.field==='spread'){wkMod*=0.7;dotMod*=0.8;fourMod*=0.9;sixMod*=0.85;}
   }
   if(ms&&ms.pitch){
-    if(ms.pitch.type==='batting'){fourMod*=1.2;sixMod*=1.15;wkMod*=0.8;dotMod*=0.85;}
-    else if(ms.pitch.type==='seaming'){wkMod*=1.3;fourMod*=0.85;dotMod*=1.15;}
-    else if(ms.pitch.type==='spinning'){wkMod*=1.2;dotMod*=1.1;sixMod*=0.9;}
+    var bt=(bowl.bt||'medium').toLowerCase();
+    // Bowler-type × pitch-type matrix (real-world cricket: spin owns
+    // Chepauk; pace eats Mohali on day-one green tinge; Wankhede red
+    // soil gives carry but small ground means batters cash in).
+    // Calibration v3: matrix only touches wkt/dot/single on
+    // unfavourable pairings; boundary lift is the venue's job alone.
+    // Spin and pace are sharper on their home pitch.
+    if(ms.pitch.type==='batting'){
+      // Bat-friendly — flat, true. Lower wkt rate, fewer dots.
+      if(bt==='spin'){wkMod*=0.92;dotMod*=0.96;}
+      else            {wkMod*=0.92;dotMod*=0.92;}
+    } else if(ms.pitch.type==='seaming'){
+      if(bt==='pace')      {wkMod*=1.40;fourMod*=0.88;dotMod*=1.18;}
+      else if(bt==='medium'){wkMod*=1.25;fourMod*=0.92;dotMod*=1.12;}
+      else /* spin */      {wkMod*=1.05;dotMod*=1.04;}
+    } else if(ms.pitch.type==='spinning'){
+      // Pace struggles to time on a slow turner; spin owns it.
+      if(bt==='spin')       {wkMod*=1.45;dotMod*=1.22;sixMod*=0.88;fourMod*=0.90;}
+      else if(bt==='medium'){wkMod*=0.95;dotMod*=1.06;fourMod*=0.95;}
+      else /* pace */       {wkMod*=0.85;dotMod*=1.04;fourMod*=0.92;sixMod*=0.95;}
+    }
+    // Ground size at quarter-strength. Wankhede 0.92 → ×1.02, Chinnaswamy 0.85 → ×1.04.
+    // The big differentiator on small grounds is altitude (Bangalore +5%) plus the natural
+    // boost from a batting pitch type, which is rolled more often there anyway.
+    if(ms.pitch.venue && typeof VENUES!=='undefined' && VENUES[ms.pitch.venue]){
+      var v = VENUES[ms.pitch.venue];
+      var boundaryRaw = 1 / (v.size || 1);
+      var boundaryFactor = 1 + (boundaryRaw - 1) * 0.25;
+      fourMod *= boundaryFactor;
+      sixMod  *= boundaryFactor;
+      if(v.altitude) sixMod *= (1 + v.altitude);
+    }
     if(ms.pitch.weather==='cloudy'){wkMod*=1.1;}
-    // Dew in 2nd innings helps batting
-    if(ms.pitch.dew&&ms.inn===2){fourMod*=1.15;sixMod*=1.1;wkMod*=0.85;}
+    // Dew ramps with overs in inn 2. Halved magnitudes after sweep
+    // showed 63% chase-win with old values (target +5–10% over no-dew).
+    if(ms.pitch.dew && ms.inn===2){
+      var dewIntensity = Math.max(0, Math.min(1, (ms.ov - 2) / 6));
+      fourMod *= 1 + 0.10 * dewIntensity;
+      sixMod  *= 1 + 0.07 * dewIntensity;
+      wkMod   *= 1 - 0.10 * dewIntensity;
+      dotMod  *= 1 - 0.04 * dewIntensity;
+    }
   }
+  // PP single bonus — small. Boundaries already get +30% from the
+  // earlier `phase==='pp'` block; this just nudges rotation.
+  var ppSingleBonus = (phase==='pp') ? 1.05 : 1.0;
   // Bowling plan modifiers
   if(ms&&ms.bowlPlan&&ms.bowlPlan!=='stump'){
     var bwSkill=bowl.bowl/100;var planScale=0.5+bwSkill/2;var riskScale=1.5-bwSkill/2;
@@ -233,7 +318,33 @@ function simBall(bat,bowl,agg=50,phase='mid'){
   if(ms&&ms.aerialIntent&&(ms.field==='spread'||ms.field==='defensive')){sixMod*=1.15;wkMod*=1.10;}
   // Collapse pressure
   if(ms&&ms.collapseTimer>0){var _capId=G.captains&&G.captains[ms.bat];var _capType=_capId?getCaptainType(_capId):'aggressive';var _pen=_capType==='calm'?-1:_capType==='tactical'?-2:-3;bs+=_pen/200;}
-  let pd=(0.38+ws*0.12-bs*0.08)*dotMod,p1=0.26,p2=0.07+bs*0.03,p3=0.01,p4=(0.08+bs*0.05*am)*fourMod,p6=(0.03+bs*0.04*am)*sixMod,pw=(0.05+ws*0.07-bs*0.03+(am>1.2?0.02:0))*wkMod,pW=0.03,pN=0.01;
+  // Team-strength differential: top-order batters vs bowling attack.
+  // Shift is small (±0.03–0.05 typical); accumulates over an innings
+  // into ~10–15 runs. Persists across balls because indices are stable.
+  var batShift = 0, bowlShift = 0;
+  if (ms && ms.teamIdx) {
+    var batXI = ms.teamIdx[ms.bat];
+    var bowlXI = ms.teamIdx[ms.bowl];
+    if (batXI && bowlXI) {
+      // Anchor at league median ~75. ±10 in topBat or pace is 1 std-dev.
+      batShift  = (batXI.topBat - 75) / 200;          // ~±0.05
+      bowlShift = (bowlXI.pace + bowlXI.spin) / 2;
+      bowlShift = (bowlShift - 75) / 200;             // ~±0.05
+    }
+  }
+  let pd=(0.38+ws*0.12-bs*0.08)*dotMod - batShift*0.20 + bowlShift*0.20,
+      p1=0.26 * ppSingleBonus,
+      p2=0.07+bs*0.03,
+      p3=0.01,
+      p4=(0.08+bs*0.05*am)*fourMod + batShift*0.10,
+      p6=(0.03+bs*0.04*am)*sixMod + Math.max(0,batShift)*0.05,
+      pw=(0.05+ws*0.07-bs*0.03+(am>1.2?0.02:0))*wkMod + bowlShift*0.20,
+      pW=0.03,pN=0.01;
+  // Clamp to keep things sane after stacked multipliers
+  if (pd < 0.05) pd = 0.05;
+  if (pw < 0.005) pw = 0.005;
+  if (p4 < 0.005) p4 = 0.005;
+  if (p6 < 0.002) p6 = 0.002;
   const tt=pd+p1+p2+p3+p4+p6+pw+pW+pN;pd/=tt;p1/=tt;p2/=tt;p3/=tt;p4/=tt;p6/=tt;pw/=tt;pW/=tt;pN/=tt;
   const outs=[{t:'dot',rn:0,p:pd},{t:'single',rn:1,p:p1},{t:'double',rn:2,p:p2},{t:'triple',rn:3,p:p3},{t:'four',rn:4,p:p4},{t:'six',rn:6,p:p6},{t:'wicket',rn:0,p:pw},{t:'wide',rn:1,p:pW},{t:'noball',rn:1,p:pN}];
   let r=Math.random(),c=0;for(const o of outs){c+=o.p;if(r<=c)return o;}return outs[0];
@@ -259,6 +370,23 @@ function pickTemplate(category,bt,phase,agg,lastUsed){
   var pick=valid[Math.floor(Math.random()*valid.length)];
   return{text:pool[pick].text,idx:pick};
 }
+// Per-innings rate limiter for layer-2 modifier phrases. Emits the
+// supplied text only if (a) the phrase hasn't been emitted within
+// `cooldownBalls` balls AND (b) the per-innings cap hasn't been hit.
+// Resets on innings change (see startInn2).
+function _commEmitOnce(ms, phraseId, body, cooldownBalls, maxPerInnings) {
+  cooldownBalls = cooldownBalls == null ? 12 : cooldownBalls;
+  maxPerInnings = maxPerInnings == null ? 3 : maxPerInnings;
+  if (!ms._comm) ms._comm = { last: {}, count: {} };
+  var nowBall = (ms.ov * 6) + ms.obl;
+  var lastBall = ms._comm.last[phraseId];
+  var count = ms._comm.count[phraseId] || 0;
+  if (count >= maxPerInnings) return '';
+  if (lastBall != null && (nowBall - lastBall) < cooldownBalls) return '';
+  ms._comm.last[phraseId] = nowBall;
+  ms._comm.count[phraseId] = count + 1;
+  return body;
+}
 function generateCommentary(ms,out,bat,bowl){
   var bt=getBowlerType(ms.bwi);
   var phase=getPhase(ms.ov);
@@ -283,11 +411,14 @@ function generateCommentary(ms,out,bat,bowl){
     if(prevR<100&&bsc.r>=100)layer2+=' <strong>CENTURY!</strong> What an innings from '+bat.name+'! The dressing room is on its feet!';
   }
   // Dot pressure
-  if(ms.dotStreak===3)layer2+=' Building pressure, 3 dots in a row.';
-  else if(ms.dotStreak===5)layer2+=' Scoring completely dried up. Excellent discipline.';
-  else if(ms.dotStreak===-1)layer2+=' Pressure released! That boundary was badly needed.';
+  if(ms.dotStreak===3)       layer2+=_commEmitOnce(ms,'dot_pressure3', ' Building pressure, 3 dots in a row.', 18, 4);
+  else if(ms.dotStreak===5)  layer2+=_commEmitOnce(ms,'dot_pressure5', ' Scoring completely dried up. Excellent discipline.', 18, 3);
+  else if(ms.dotStreak===-1) layer2+=_commEmitOnce(ms,'dot_release',   ' Pressure released! That boundary was badly needed.', 12, 4);
   // Boundary streaks
-  if(ms.boundaryCount===3)layer2+=' Three boundaries already this over! Taking '+bowl.name+' apart!';
+  // Fires every ball after the 3rd boundary in an over until the over
+  // ends — boundaryCount stays at 3 across non-boundary balls. Cooldown
+  // 6 keeps it to once per over.
+  if(ms.boundaryCount===3)layer2+=_commEmitOnce(ms,'over_3boundaries',' Three boundaries already this over! Taking '+bowl.name+' apart!',6,99);
   if(ms.sixStreak===2)layer2+=' Back-to-back sixes! In the zone!';
   if(ms.sixStreak===3)layer2+=' THREE SIXES IN A ROW! Unbelievable hitting!';
   // Partnership milestones (threshold crossing)
@@ -304,10 +435,14 @@ function generateCommentary(ms,out,bat,bowl){
     else if(ballsLeft<=12&&need>0)layer2+=' This is it. '+need+' from '+ballsLeft+' balls.';
     else if(ballsLeft<=30&&need>0)layer2+=' Need '+need+' from '+ballsLeft+' balls. Game on.';
     else if(need>0){var reqRR=need/(ballsLeft/6);
-      if(reqRR<6)layer2+=' Cruising. Well under control.';
-      else if(reqRR>14)layer2+=' Almost impossible from here.';
-      else if(reqRR>12)layer2+=' Slipping away. Required rate climbing fast.';
-      else if(reqRR>10)layer2+=' Under serious pressure now.';
+      // Rate-limit chase-state phrases — these used to fire every ball
+      // while the band held (the famous "Under serious pressure now."
+      // appearing 30× in one innings). emitOnce caps at 3/innings with
+      // a 12-ball cooldown so transitions get one beat each.
+      if(reqRR<6)        layer2+=_commEmitOnce(ms,'chase_cruising',  ' Cruising. Well under control.');
+      else if(reqRR>14)  layer2+=_commEmitOnce(ms,'chase_impossible',' Almost impossible from here.');
+      else if(reqRR>12)  layer2+=_commEmitOnce(ms,'chase_slipping',  ' Slipping away. Required rate climbing fast.');
+      else if(reqRR>10)  layer2+=_commEmitOnce(ms,'chase_pressure',  ' Under serious pressure now.');
     }
   }
   // Bowling milestones
@@ -384,16 +519,59 @@ function bestXI(tid){
 function getBwOvers(ms){const sc=ms.sc[ms.bat];if(!sc||!sc.bw)return{};const m={};sc.bw.forEach(b=>{m[b.id]=b.o;});return m;}
 function getAvailBowlers(ms){const bws=gbw(ms.bowl);const om=getBwOvers(ms);const lb=ms.lastBwi||null;return bws.filter(function(b){return!ms.injuredBowlers||ms.injuredBowlers.indexOf(b.id)<0;}).map(b=>{const ov=om[b.id]||0;return{...b,overs:ov,canBowl:ov<4&&b.id!==lb};});}
 function autoPickBowler(ms){const bws=gbw(ms.bowl).filter(function(b){return!ms.injuredBowlers||ms.injuredBowlers.indexOf(b.id)<0;});const om=getBwOvers(ms);const lb=ms.lastBwi||null;const av=bws.filter(b=>(om[b.id]||0)<4&&b.id!==lb);const pool=av.length?av:bws.filter(b=>(om[b.id]||0)<4);if(!pool.length)return bws[0].id;const tot=pool.reduce((s,b)=>s+b.bowl,0);let r=Math.random()*tot,c=0;for(const b of pool){c+=b.bowl;if(r<=c)return b.id;}return pool[0].id;}
-function genPitch(){var types=['batting','balanced','seaming','spinning'];var w=['clear','cloudy','humid'];var t=types[Math.floor(Math.random()*types.length)];var wt=w[Math.floor(Math.random()*w.length)];var dew=wt==='humid'||Math.random()>0.55;return{type:t,weather:wt,dew:dew};}
+// Conditional pitch — driven by the home team's venue (real-world soil,
+// climate, ground size, dew). Falls back to uniform if VENUES missing.
+function genPitch(homeTid){
+  var w=['clear','cloudy','humid'];
+  var wt=w[Math.floor(Math.random()*w.length)];
+  var venueKey = (typeof HOME_VENUE!=='undefined' && homeTid && HOME_VENUE[homeTid]) || null;
+  var venue = venueKey && typeof VENUES!=='undefined' ? VENUES[venueKey] : null;
+  var dist = venueKey && typeof VENUE_PITCH_DIST!=='undefined' ? VENUE_PITCH_DIST[venueKey] : null;
+  var t;
+  if (dist) {
+    var r = Math.random(), acc = 0;
+    var keys = ['batting','balanced','seaming','spinning'];
+    t = 'balanced';
+    for (var i = 0; i < keys.length; i++) {
+      acc += dist[keys[i]] || 0;
+      if (r <= acc) { t = keys[i]; break; }
+    }
+  } else {
+    var types=['batting','balanced','seaming','spinning'];
+    t = types[Math.floor(Math.random()*types.length)];
+  }
+  // Dew probability is venue-driven; humid weather still nudges it up.
+  var dewBase = venue ? venue.dewP : 0.45;
+  if (wt === 'humid') dewBase = Math.min(0.95, dewBase + 0.20);
+  var dew = Math.random() < dewBase;
+  return { type:t, weather:wt, dew:dew, venue:venueKey };
+}
 function createMS(hid,aid,tossWin,tossChoice){
   var tw=tossWin||hid;var bf,bowlF;
   if(tossChoice==='bat'){bf=tw;bowlF=tw===hid?aid:hid;}
   else if(tossChoice==='bowl'){bowlF=tw;bf=tw===hid?aid:hid;}
   else{bf=Math.random()<0.5?tw:(tw===hid?aid:hid);bowlF=bf===hid?aid:hid;}
-  var pitch=genPitch();
+  var pitch=genPitch(hid);
   return{hid,aid,bf,bowlF,inn:1,bat:bf,bowl:bowlF,ov:0,bl:0,rn:0,wk:0,tgt:null,str:0,ns:1,bwi:null,obl:0,comm:[],agg:50,batAgg:{},impSub:{},subPool:{},pitch:pitch,drs:{[hid]:2,[aid]:2},pship:{r:0,b:0,p1:0,p2:1},worm:{[bf]:[],[bowlF]:[]},mvp:null,sc:{[bf]:{r:0,w:0,o:0,b:0,bm:[],bw:[],fow:[]},[bowlF]:{r:0,w:0,o:0,b:0,bm:[],bw:[],fow:[]}},nbi:1,done:false,res:'',ibrk:false,tw,td:bf===tw?'bat':'bowl',mid:null,pid:null,lastBwi:null,needBowlPick:false,needBatPick:false,needDRS:false,lastWkt:null,isUserBowling:false,isUserBatting:false,superOver:false,soScores:null,field:'balanced',timeout:{[hid]:1,[aid]:1},momentum:0,bowlPlan:'stump',phaseApproach:null,targetBowler:null,respectBowler:null,runningStyle:'safe',aerialIntent:false,tacticalPause:null,droppedCatches:[],injuredBowlers:[],captainSuggestion:null,lastComms:{},collapseTimer:0,dotStreak:0,boundaryCount:0,sixStreak:0,currentOverBalls:[],overSummary:null,tempModifiers:[],recentWicketBalls:[],totalBalls:0,batVsPace:{},batVsSpin:{},phaseStats:{pp:{r:0,w:0,o:0},mid:{r:0,w:0,o:0},death:{r:0,w:0,o:0}},pausedForPartnership:false};
 }
-function initSC(ms,tid){const bats=gbo(tid);const bt=tid===ms.hid?ms.aid:ms.hid;const bowls=gbw(bt);ms.sc[tid].bm=bats.map(p=>({id:p.id,n:p.name,r:0,b:0,f:0,s:0,out:false,ho:'',sr:0}));ms.sc[tid].bw=bowls.map(p=>({id:p.id,n:p.name,o:0,b:0,r:0,w:0,e:0}));ms.isUserBowling=(ms.bowl===G.teamId);ms.isUserBatting=(ms.bat===G.teamId);if(ms.bowl!==G.teamId)ms.field=aiSetField(ms);}
+function initSC(ms,tid){const bats=gbo(tid);const bt=tid===ms.hid?ms.aid:ms.hid;const bowls=gbw(bt);ms.sc[tid].bm=bats.map(p=>({id:p.id,n:p.name,r:0,b:0,f:0,s:0,out:false,ho:'',sr:0}));ms.sc[tid].bw=bowls.map(p=>({id:p.id,n:p.name,o:0,b:0,r:0,w:0,e:0}));ms.isUserBowling=(ms.bowl===G.teamId);ms.isUserBatting=(ms.bat===G.teamId);if(ms.bowl!==G.teamId)ms.field=aiSetField(ms);
+  // Team strength index — computed once per team, cached on ms.
+  if(!ms.teamIdx)ms.teamIdx={};
+  [ms.hid,ms.aid].forEach(function(t){
+    if(ms.teamIdx[t])return;
+    var xi=(G.playingXI[t]||[]).map(function(id){return gp(id);}).filter(Boolean);
+    if(!xi.length)return;
+    var top4=xi.slice(0,4);
+    var pacers=xi.filter(function(p){var k=(p.bt||'medium').toLowerCase();return k==='pace'||k==='medium';});
+    var spinners=xi.filter(function(p){return (p.bt||'').toLowerCase()==='spin';});
+    var avg=function(arr,key){return arr.length?arr.reduce(function(s,p){return s+(p[key]||0);},0)/arr.length:75;};
+    ms.teamIdx[t]={
+      topBat: avg(top4,'bat'),
+      pace:   pacers.length?avg(pacers,'bowl'):60,
+      spin:   spinners.length?avg(spinners,'bowl'):60,
+    };
+  });
+}
 function getPhase(ov){return ov<6?'pp':ov<15?'mid':'death';}
 function getMatchupHint(ms,bowlerId){
   if(!ms||!ms.sc||!ms.sc[ms.bat])return'';
@@ -533,6 +711,7 @@ var bwPlayer=ms.bwi?gp(ms.bwi):null;if(bwPlayer&&bwPlayer.bt){var bvKey=bwPlayer
 var curPhase=getPhase(ms.ov);var ps=ms.phaseStats[curPhase==='pp'?'pp':curPhase==='mid'?'mid':'death'];if(out.t!=='wide'&&out.t!=='noball'){ps.r+=out.rn||0;if(out.t==='wicket')ps.w++;}
 ms.comm.unshift({o:ovStr,r:rd,t:ct,tp:out.t});const ioEnd=ms.ov>=(ms.rain&&ms.rain.revisedOvers?ms.rain.revisedOvers:20)||ms.wk>=10;const chase=ms.inn===2&&ms.rn>=ms.tgt;if(chase){ms.done=true;const wn=ms.bat,ls=ms.bowl;ms.res=gt(wn).name+' won by '+(10-ms.wk)+' wicket'+(10-ms.wk!==1?'s':'');finM(ms,wn,ls);}else if(ioEnd){if(ms.inn===1){ms.tgt=ms.rn+1;ms.ibrk=true;}else{var mg=ms.tgt-1-ms.rn;if(mg===0){ms.superOver=true;ms.ibrk=true;ms.comm.unshift({o:ms.ov+'.'+ms.obl,r:'TIE',t:'<strong>MATCH TIED!</strong> We are heading to a Super Over!',tp:'info'});}else{ms.done=true;const wn=ms.bowl,ls=ms.bat;ms.res=gt(wn).name+' won by '+mg+' run'+(mg!==1?'s':'');finM(ms,wn,ls);}}}return ms.comm[0];}
 function startInn2(ms){ms.ibrk=false;ms.inn=2;const tmp=ms.bat;ms.bat=ms.bowl;ms.bowl=tmp;ms.ov=0;ms.obl=0;ms.rn=0;ms.wk=0;ms.str=0;ms.ns=1;ms.nbi=1;ms.bwi=null;ms.lastBwi=null;ms.needBowlPick=false;ms.needBatPick=false;ms.needDRS=false;ms.lastWkt=null;ms.isUserBowling=(ms.bowl===G.teamId);ms.isUserBatting=(ms.bat===G.teamId);ms.field='balanced';if(ms.bowl!==G.teamId)ms.field=aiSetField(ms);
+  ms._comm = { last: {}, count: {} }; // reset rate limiter for inn 2
   ms.momentum=0;ms.bowlPlan='stump';ms.dotStreak=0;ms.boundaryCount=0;ms.sixStreak=0;ms.currentOverBalls=[];ms.overSummary=null;ms.tempModifiers=[];ms.recentWicketBalls=[];ms.totalBalls=0;ms.batVsPace={};ms.batVsSpin={};ms.phaseStats={pp:{r:0,w:0,o:0},mid:{r:0,w:0,o:0},death:{r:0,w:0,o:0}};ms.droppedCatches=[];ms.injuredBowlers=[];ms.captainSuggestion=null;ms.tacticalPause=null;ms.pausedForPartnership=false;ms.collapseTimer=0;
   [ms.bat,ms.bowl].forEach(function(tid){if(tid!==G.teamId)aiImpSub(ms,tid);});
   initSC(ms,ms.bat);}

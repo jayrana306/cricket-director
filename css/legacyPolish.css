@@ -1,0 +1,241 @@
+/* ============================================================
+   Legacy chrome → prototype-style polish layer.
+   Loads AFTER styles.css + the inline <style> in index.html so
+   it overrides the old card-y / glassy / Sora-Sora visual stack.
+
+   Goal: every legacy class (Dashboard, Standings, Schedule, Stats,
+   sidebar, top nav, mobile nav, news, achievements) snaps to the
+   match-day prototype's flat / sharp / dense aesthetic.
+   ============================================================ */
+
+/* Force Inter everywhere — kill remaining 'Sora' / 'DM Sans' rules */
+.topnav, .topnav *, .side, .side *, .mn, .mn *, .mnav, .mnav *,
+.btn, .sb, .ct, .mtn, .home-t, .ph, .ph *, h1, h2, h3, h4 {
+  font-family: var(--font-sans) !important;
+}
+.mono, .num, table.tbl td.num, table.tbl th.num {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Top nav — kill the purple gradient seam, tighten chrome */
+.topnav {
+  height: 48px;
+  padding: 0 var(--sp-5);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line-1);
+  backdrop-filter: none;
+}
+.topnav::after { display: none; }
+.topnav-logo { font-weight: 600; font-size: var(--fs-base); letter-spacing: -0.01em; }
+.topnav-logo-i {
+  width: 24px; height: 24px;
+  background: var(--accent); color: var(--accent-fg);
+  border-radius: var(--r-1);
+  box-shadow: none;
+  font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-sm);
+}
+.topnav-logo span {
+  background: none; -webkit-text-fill-color: var(--fg-1); color: var(--fg-1);
+}
+.topnav-it { font-size: var(--fs-xs); color: var(--fg-3); }
+.topnav-it strong { color: var(--fg-1); }
+
+/* Sidebar — square edges, no purple, no transforms */
+.side { width: 220px; background: var(--bg-2); border-right: 1px solid var(--line-1); padding: var(--sp-4) 0; }
+.sb {
+  padding: 8px var(--sp-4);
+  border-radius: var(--r-1);
+  font-size: 13px; font-weight: 500;
+  color: var(--fg-3);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.sb:hover { background: var(--bg-3); color: var(--fg-1); transform: none; }
+.sb.a {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: none;
+}
+.sb.a::before { width: 2px; background: var(--accent); border-radius: 0; }
+
+/* Cards — flat, sharp, prototype-style */
+.c {
+  background: var(--bg-2);
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-2);
+  padding: var(--sp-5);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.c::before { display: none; }
+.c:hover { border-color: var(--line-2); }
+.ch { margin-bottom: var(--sp-4); }
+.ct {
+  font-family: var(--font-mono) !important;
+  font-size: var(--fs-xs); font-weight: 600;
+  letter-spacing: var(--ls-wider); text-transform: uppercase;
+  color: var(--fg-3);
+}
+.cb {
+  font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 600;
+  letter-spacing: var(--ls-wider); text-transform: uppercase;
+  padding: 2px 6px; border-radius: var(--r-1);
+}
+
+/* Page header — match prototype's md-page-head proportions */
+.ph { padding: 20px var(--sp-5); margin-bottom: var(--sp-5); border-bottom: 1px solid var(--line-1); background: var(--bg-2); }
+.ph h1 {
+  font-size: 22px; font-weight: 600;
+  letter-spacing: var(--ls-snug); margin: 0;
+}
+.ph p {
+  font-family: var(--font-mono); font-size: var(--fs-xs);
+  color: var(--fg-4); letter-spacing: var(--ls-wide);
+  margin-top: var(--sp-2);
+}
+
+/* Buttons — flat, no glow, no translate */
+.btn {
+  height: 36px; padding: 0 14px;
+  border-radius: var(--r-1);
+  font-size: 13px; font-weight: 500;
+  transition: background var(--dur-fast), color var(--dur-fast);
+  box-shadow: none !important;
+}
+.btn:hover { transform: none !important; box-shadow: none !important; }
+.bg {
+  background: var(--accent); color: var(--accent-fg);
+  font-weight: 600;
+}
+.bg:hover { background: #4FE995; }
+.bs {
+  background: var(--bg-3); color: var(--fg-1);
+  border: 1px solid var(--line-3);
+}
+.bs:hover { background: var(--bg-4); border-color: var(--line-3); }
+.bsm { padding: 0 10px; height: 28px; font-size: var(--fs-sm); border-radius: var(--r-1); }
+
+/* Stat cards (Dashboard) */
+.sx {
+  background: var(--bg-2);
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-2);
+  padding: var(--sp-5);
+  box-shadow: none;
+}
+.sx::before { display: none; }
+.sv { font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: var(--ls-tight); }
+.sl {
+  font-family: var(--font-mono); font-size: var(--fs-micro);
+  letter-spacing: var(--ls-wider); text-transform: uppercase;
+  color: var(--fg-4); margin-top: 6px;
+}
+
+/* Tables */
+.tw {
+  border-radius: var(--r-1);
+  border: 1px solid var(--line-1);
+  background: var(--bg-2);
+  overflow-x: auto;
+}
+.tw table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tw th {
+  font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 500;
+  letter-spacing: var(--ls-wider); text-transform: uppercase;
+  color: var(--fg-4); text-align: left;
+  padding: 10px var(--sp-4);
+  border-bottom: 1px solid var(--line-2);
+  background: var(--bg-2);
+}
+.tw td {
+  padding: 10px var(--sp-4);
+  border-bottom: 1px solid var(--line-1);
+  color: var(--fg-2);
+}
+
+/* Team badges (small + large) */
+.tb {
+  width: 24px; height: 24px;
+  border-radius: var(--r-2);
+  font-size: 9px; font-weight: 700;
+  box-shadow: none;
+}
+.tbl { width: 36px; height: 36px; border-radius: var(--r-2); font-size: 11px; box-shadow: none; }
+
+/* Match-up row in cards (Dashboard "Next match", Schedule, Playoffs) */
+.mh { padding: var(--sp-4) 0; gap: var(--sp-5); }
+.mtn {
+  font-family: var(--font-mono) !important;
+  font-size: var(--fs-xs); font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--fg-2);
+}
+.mvs {
+  font-family: var(--font-mono); font-size: 9px; color: var(--fg-4);
+  background: transparent; border: 0;
+  padding: 0; letter-spacing: 0.2em;
+}
+
+/* Form indicators (W/L dots) */
+.fi2 { gap: 4px; }
+.fd {
+  width: 18px; height: 18px;
+  border-radius: var(--r-1);
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+}
+
+/* Tabs (legacy on Squad batstats/bowlstats/impsubs) */
+.tabs { gap: 0; border-bottom: 1px solid var(--line-2); }
+.tab {
+  padding: 10px var(--sp-5);
+  border: 0; background: transparent;
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fg-3); border-radius: 0;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tab.a { color: var(--accent); border-bottom-color: var(--accent); background: transparent; }
+
+/* News feed */
+.nf { gap: 6px; }
+.ni {
+  background: var(--bg-2); border: 1px solid var(--line-1);
+  border-radius: var(--r-2);
+  box-shadow: none;
+}
+
+/* Mobile bottom nav */
+.mnav {
+  background: var(--bg-2);
+  border-top: 1px solid var(--line-1);
+  backdrop-filter: none;
+}
+.mnav-btn {
+  font-family: var(--font-mono);
+  font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--fg-3);
+}
+.mnav-btn.a { color: var(--accent); background: var(--accent-bg); }
+
+/* Setup screen team grid (.fg / .fgi / .fgn) — flat tiles */
+.fg { gap: var(--sp-3); }
+.fgi {
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  box-shadow: none;
+  transition: border-color var(--dur-fast);
+}
+.fgi:hover { border-color: var(--line-3); transform: none; }
+.fgi.sel { border-color: var(--accent); background: var(--accent-bg); }
+.fgn { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Inputs */
+.mi {
+  background: var(--bg-2); border: 1px solid var(--line-2);
+  border-radius: var(--r-1);
+  font-family: var(--font-sans); font-size: var(--fs-base);
+  color: var(--fg-1);
+}
+.mi:focus { border-color: var(--accent); outline: 0; }

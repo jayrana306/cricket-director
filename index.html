@@ -5,26 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cricket Director</title>
 <meta name="description" content="Cricket Director - IPL Cricket Simulation & Management Game">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Design system tokens (load FIRST so legacy styles can override only where intentional). Inter + JetBrains Mono are self-hosted via @font-face inside tokens.css. -->
+<link rel="stylesheet" href="css/tokens.css">
+<!-- All chrome now reads from tokens.css; Sora/DM Sans dropped. -->
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/matchCentre.css">
+<link rel="stylesheet" href="css/matchDay.css">
+<link rel="stylesheet" href="css/landing.css">
 <style>
 
+/* Legacy color tokens remapped to the new design system.
+   The 376 lines below this block reference these short vars (--bg,
+   --g, --t, --gr…). Pointing them at tokens.css makes legacy
+   chrome (Dashboard, Standings, Schedule, Stats, sidebar) inherit
+   the new dark/green look without rewriting each rule. */
 :root{
-  --bg:#1a1a2e;--bg2:#16213e;--bg3:#1e2a4a;--bg4:#253555;
-  --g:#9b59b6;--gg:rgba(155,89,182,0.25);--b:#5dade2;--o:#f39c12;--r:#e74c3c;--p:#8e44ad;
-  --t:#ecf0f1;--t2:#95a5a6;--t3:#5d6d7e;
-  --bd:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.12);
-  --gr:linear-gradient(135deg,#9b59b6,#8e44ad,#6c3483);
-  --card:rgba(22,33,62,0.95);--card-border:rgba(255,255,255,0.08);
-  --glass:rgba(255,255,255,0.03);
-  --sh:0 2px 15px rgba(0,0,0,0.4),0 0 1px rgba(255,255,255,0.05);
-  --sh2:0 8px 30px rgba(0,0,0,0.5),0 0 1px rgba(255,255,255,0.08)
+  --bg:var(--bg-1);--bg2:var(--bg-2);--bg3:var(--bg-3);--bg4:var(--bg-4);
+  --g:var(--accent);--gg:var(--accent-bg);
+  --b:var(--blue);--o:var(--amber);--r:var(--red);--p:var(--accent-dim);
+  --t:var(--fg-1);--t2:var(--fg-3);--t3:var(--fg-4);
+  --bd:var(--line-1);--bd2:var(--line-2);
+  --gr:var(--accent);
+  --card:var(--bg-2);--card-border:var(--line-1);
+  --glass:rgba(255,255,255,0.02);
+  --sh:var(--shadow-1);
+  --sh2:var(--shadow-2)
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'DM Sans',sans-serif;background:linear-gradient(180deg,#1a1a2e 0%,#0f1525 100%);background-attachment:fixed;color:var(--t);overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
-::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--t3);border-radius:99px}::-webkit-scrollbar-thumb:hover{background:var(--t2)}
-h1,h2,h3,.ct,.mtn,.home-t{font-family:'Sora',sans-serif}
-.mono{font-family:'JetBrains Mono',monospace;letter-spacing:-0.02em}
-.gt{background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+body{font-family:var(--font-sans);background:var(--bg-1);background-attachment:fixed;color:var(--fg-1);overflow-x:hidden;line-height:1.55;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line-3);border-radius:99px}::-webkit-scrollbar-thumb:hover{background:var(--fg-4)}
+h1,h2,h3,.ct,.mtn,.home-t{font-family:var(--font-sans);letter-spacing:-0.01em}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+/* Old gradient text effect: just use accent flat color */
+.gt{color:var(--accent);-webkit-text-fill-color:var(--accent);background-clip:text}
 
 /* TOPNAV */
 .topnav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:0.7rem 1.75rem;background:rgba(22,33,62,0.9);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--bd)}
@@ -383,13 +396,25 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
 .plan-option{transition:all 0.2s}.plan-option:hover{border-color:rgba(255,255,255,0.12)!important;background:rgba(255,255,255,0.03)!important}
 </style>
+<!-- Loaded AFTER the inline <style> block above so it wins the cascade
+     and re-skins the legacy chrome to the prototype's flat aesthetic. -->
+<link rel="stylesheet" href="css/legacyPolish.css">
 </head>
 <body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script src="js/theme.js"></script>
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/engineAdapter.js"></script>
+<script src="js/matchCentre.js"></script>
+<script src="js/matchDay.js"></script>
+<script src="js/matchDayB.js"></script>
+<script src="js/matchPrompts.js"></script>
+<script src="js/landing.js"></script>
+<script src="js/squadReskin.js"></script>
+<script src="js/router.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

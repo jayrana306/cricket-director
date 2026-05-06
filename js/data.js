@@ -195,3 +195,64 @@ noball:[
 
 // Default captains
 const DEF_CAPS={CSK:'Ruturaj Gaikwad',DC:'KL Rahul',GT:'Shubman Gill',KKR:'Ajinkya Rahane',LSG:'Rishabh Pant',MI:'Rohit Sharma',PBKS:'Shreyas Iyer',RR:'Yashasvi Jaiswal',RCB:'Virat Kohli',SRH:'Pat Cummins'};
+
+// ============================================================
+// VENUES — real-world IPL ground fingerprints. Each home team
+// plays at one venue. Driven by soil, climate, ground size, and
+// dew. Read by genPitch() and simBall() in engine.js.
+//
+//   pitchDist : weighted dist over pitch types {batting, balanced,
+//               seaming, spinning}. Sums to 1.0.
+//   size      : relative ground "size" — smaller number = smaller
+//               ground = bigger boundary factor (computed 1/size).
+//   dewP      : probability dew develops in inn 2.
+//   altitude  : extra six multiplier (Bangalore's 920m thin air).
+//   parRange  : real-world 1st-innings par. Used by QA to validate.
+// ============================================================
+const VENUES = {
+  wankhede:    { home:'MI',   short:'Wankhede',       soil:'red',    size:0.92, dewP:0.70, altitude:0,    parRange:[170,185] },
+  chepauk:     { home:'CSK',  short:'Chepauk',        soil:'black',  size:1.05, dewP:0.20, altitude:0,    parRange:[145,160] },
+  chinnaswamy: { home:'RCB',  short:'Chinnaswamy',    soil:'red',    size:0.85, dewP:0.55, altitude:0.05, parRange:[180,200] },
+  eden:        { home:'KKR',  short:'Eden Gardens',   soil:'clay',   size:1.05, dewP:0.70, altitude:0,    parRange:[160,175] },
+  arun:        { home:'DC',   short:'Arun Jaitley',   soil:'black',  size:1.00, dewP:0.40, altitude:0,    parRange:[155,175] },
+  modi:        { home:'GT',   short:'Modi Stadium',   soil:'mixed',  size:1.10, dewP:0.40, altitude:0,    parRange:[150,170] },
+  uppal:       { home:'SRH',  short:'Uppal',          soil:'black',  size:0.97, dewP:0.55, altitude:0,    parRange:[165,180] },
+  ekana:       { home:'LSG',  short:'Ekana',          soil:'hybrid', size:1.10, dewP:0.25, altitude:0,    parRange:[140,155] },
+  mohali:      { home:'PBKS', short:'PCA Mohali',     soil:'clay',   size:1.00, dewP:0.45, altitude:0,    parRange:[160,178] },
+  sawai:       { home:'RR',   short:'Sawai Mansingh', soil:'red',    size:0.95, dewP:0.40, altitude:0,    parRange:[160,180] },
+};
+
+const VENUE_PITCH_DIST = {
+  wankhede:    { batting:0.70, balanced:0.25, seaming:0.05, spinning:0.00 },
+  chepauk:     { batting:0.05, balanced:0.25, seaming:0.00, spinning:0.70 },
+  chinnaswamy: { batting:0.80, balanced:0.15, seaming:0.05, spinning:0.00 },
+  eden:        { batting:0.15, balanced:0.55, seaming:0.05, spinning:0.25 },
+  arun:        { batting:0.20, balanced:0.60, seaming:0.05, spinning:0.15 },
+  modi:        { batting:0.30, balanced:0.50, seaming:0.20, spinning:0.00 },
+  uppal:       { batting:0.65, balanced:0.25, seaming:0.00, spinning:0.10 },
+  ekana:       { batting:0.05, balanced:0.20, seaming:0.00, spinning:0.75 },
+  mohali:      { batting:0.25, balanced:0.55, seaming:0.20, spinning:0.00 },
+  sawai:       { batting:0.65, balanced:0.30, seaming:0.05, spinning:0.00 },
+};
+
+// Reverse lookup: home team → venue key
+const HOME_VENUE = (function(){
+  const m = {};
+  for (const k in VENUES) m[VENUES[k].home] = k;
+  return m;
+})();
+
+// ============================================================
+// IPL GROUPS — drive the schedule generator. Each team plays:
+//   • the other 4 in its own group: home + away (8 matches)
+//   • its cross-group rival (paired by index): home + away (2)
+//   • each of the other 4 cross-group teams: 1 match (4)
+//   Total per team: 14 league matches.
+// Total league matches = 70. With Q1/EL/Q2/F = 74 (real IPL).
+// Rivals are matched by INDEX: A[i] is rivals with B[i].
+// Order chosen so CSK ↔ MI lands as the marquee rival.
+// ============================================================
+const IPL_GROUPS = {
+  A: ['CSK', 'KKR', 'RCB', 'RR',  'SRH'],
+  B: ['MI',  'GT',  'DC',  'PBKS','LSG'],
+};
